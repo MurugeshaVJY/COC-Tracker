@@ -1944,6 +1944,33 @@
     return item.l.find(r => r[0] === lvl) || null;
   }
 
+  function getTimerTotalSec(t) {
+    if (!t) return 1;
+    if (!t.fromExport && t.durationSec > 0) return Number(t.durationSec);
+    let lvlBase = Number(t.baseSec || 0);
+    if (!lvlBase && t.cat && t.name && t.toLvl != null) {
+      const item = getWikiItem(t.cat, t.name);
+      const row = getLevelRow(item, t.toLvl);
+      if (row && row[3] > 0) lvlBase = Number(row[3]);
+    }
+    const storedDur = Number(t.durationSec || 0);
+    if (lvlBase > 0) {
+      const passAdj = applyPass(lvlBase);
+      const remAtImport = t.importRemSec != null ? Number(t.importRemSec) : storedDur;
+      if (remAtImport > passAdj) return Math.max(lvlBase, remAtImport);
+      return passAdj;
+    }
+    return Math.max(1, storedDur);
+  }
+
+  function getTimerProgress(t, nowMs) {
+    const totalSec = getTimerTotalSec(t);
+    const remSec = Math.max(0, (t.endsAt - nowMs) / 1000);
+    const elapsedSec = Math.max(0, totalSec - remSec);
+    const pct = totalSec > 0 ? Math.min(100, Math.max(0, (elapsedSec / totalSec) * 100)) : 100;
+    return { totalSec, remSec, elapsedSec, pct };
+  }
+
   function getHallCount(item, hallLvl) {
     if (!item || !item.q) return 0;
     const keys = Object.keys(item.q).map(Number).filter(n => !isNaN(n) && n <= hallLvl).sort((a, b) => b - a);
@@ -2227,15 +2254,21 @@
         if (i === 0 && timerSec && timerSec > 0 && !HELPER_IDS.has(Number(dataId))) {
           const endsAt = exportTsMs + timerSec * 1000;
           const nxtRow = getLevelRow(item, lvl + 1);
+          const rawLevelSec = nxtRow && nxtRow[3] > 0 ? Number(nxtRow[3]) : 0;
+          const passLevelSec = rawLevelSec > 0 ? applyPass(rawLevelSec) : 0;
+          const fullDurSec = passLevelSec > 0
+            ? (timerSec > passLevelSec ? Math.max(rawLevelSec, timerSec) : passLevelSec)
+            : timerSec;
           detectedTimers.push({
             id: uid(),
             base, uid: entryUid, cat, name, copyIdx,
             fromLvl: lvl, toLvl: lvl + 1,
             lane: getDisplayLane(cat),
-            startedAt: exportTsMs,
+            startedAt: endsAt - fullDurSec * 1000,
             endsAt,
-            durationSec: timerSec,
-            baseSec: nxtRow ? nxtRow[3] : timerSec,
+            durationSec: fullDurSec,
+            baseSec: rawLevelSec || timerSec,
+            importRemSec: timerSec,
             cost: nxtRow ? nxtRow[1] : 0,
             res: nxtRow ? nxtRow[2] : 'G',
             notified: false,
@@ -3224,9 +3257,10 @@
       for (const tl of list) {
         const t = tl.timer;
         const item = getWikiItem(t.cat, t.name);
-        const remSec = Math.max(0, (t.endsAt - now) / 1000);
+        const prog = getTimerProgress(t, now);
+        const remSec = prog.remSec;
         const done = remSec <= 0;
-        const pct = t.durationSec > 0 ? Math.min(100, Math.max(0, ((t.durationSec - remSec) / t.durationSec) * 100)) : 100;
+        const pct = prog.pct;
         const copyTxt = t.copyIdx > 1 ? ` #${t.copyIdx}` : '';
         const qCount = tl.items.length;
         const nextQ = qCount ? tl.items[0] : null;
@@ -3248,7 +3282,11 @@
               <div class="timer-clock ${done ? 'done' : ''}" data-clock-for="${esc(t.id)}">${fmtCountdown(remSec)}</div>
               <div class="timer-eta">${done ? 'Finished!' : fmtDateTime(t.endsAt)}</div>
             </div>
-            <div class="progress-track"><span data-bar-for="${esc(t.id)}" style="width:${pct.toFixed(1)}%"></span></div>
+            <div class="progress-track" title="${esc(`${fmtDur(prog.elapsedSec)} / ${fmtDur(prog.totalSec)} (${pct.toFixed(1)}%)`)}"><span data-bar-for="${esc(t.id)}" style="width:${pct.toFixed(1)}%"></span></div>
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-3);margin-top:4px;font-variant-numeric:tabular-nums;">
+              <span data-pct-for="${esc(t.id)}" data-pct-fmt="full">${pct.toFixed(1)}% complete</span>
+              <span>${fmtDur(prog.totalSec)} total</span>
+            </div>
             <div class="timer-actions">
               <button class="btn btn-gold btn-xs" data-open-slot-add="${esc(tl.slotKey)}" title="Add next upgrade(s) to ${esc(tl.label)} timeline">+ Add Plan${qCount ? ` (${qCount})` : ''}</button>
               <button class="btn btn-emerald btn-xs" data-act="complete" data-id="${esc(t.id)}">Complete</button>
@@ -3360,7 +3398,8 @@
     const now = Date.now();
     let anyJustFinished = false;
     for (const t of state.timers) {
-      const remSec = Math.max(0, (t.endsAt - now) / 1000);
+      const prog = getTimerProgress(t, now);
+      const remSec = prog.remSec;
       if (remSec <= 0 && !t.notified) {
         t.notified = true;
         anyJustFinished = true;
@@ -3373,16 +3412,21 @@
         }
         toast(`${t.name} Lv ${t.toLvl} upgrade finished!`, 'ok');
       }
-      const clockEl = document.querySelector(`[data-clock-for="${t.id}"]`);
-      if (clockEl) {
+      document.querySelectorAll(`[data-clock-for="${t.id}"]`).forEach(clockEl => {
         clockEl.textContent = fmtCountdown(remSec);
         clockEl.classList.toggle('done', remSec <= 0);
-      }
-      const barEl = document.querySelector(`[data-bar-for="${t.id}"]`);
-      if (barEl && t.durationSec > 0) {
-        const pct = Math.min(100, Math.max(0, ((t.durationSec - remSec) / t.durationSec) * 100));
-        barEl.style.width = `${pct.toFixed(1)}%`;
-      }
+      });
+      document.querySelectorAll(`[data-bar-for="${t.id}"]`).forEach(barEl => {
+        barEl.style.width = `${prog.pct.toFixed(1)}%`;
+        if (barEl.parentElement) {
+          barEl.parentElement.title = `${fmtDur(prog.elapsedSec)} / ${fmtDur(prog.totalSec)} (${prog.pct.toFixed(1)}%)`;
+        }
+      });
+      document.querySelectorAll(`[data-pct-for="${t.id}"]`).forEach(pctEl => {
+        pctEl.textContent = pctEl.dataset.pctFmt === 'short'
+          ? `${prog.pct.toFixed(0)}%`
+          : `${prog.pct.toFixed(1)}% complete`;
+      });
     }
     if (anyJustFinished) saveState();
   }
@@ -3705,9 +3749,10 @@
       let nodesHtml = '';
       if (t) {
         const item = getWikiItem(t.cat, t.name);
-        const remSec = Math.max(0, (t.endsAt - now) / 1000);
+        const prog = getTimerProgress(t, now);
+        const remSec = prog.remSec;
         const done = remSec <= 0;
-        const pct = t.durationSec > 0 ? Math.min(100, Math.max(0, ((t.durationSec - remSec) / t.durationSec) * 100)) : 100;
+        const pct = prog.pct;
         nodesHtml += `
           <div class="tl-node ongoing ${done ? 'done' : ''}">
             <span class="tl-dot" aria-hidden="true"></span>
@@ -3728,12 +3773,12 @@
                   </div>
                 </div>
               </div>
-              <div class="progress-track" style="margin-top:8px;"><span data-bar-for="${esc(t.id)}" style="width:${pct.toFixed(1)}%"></span></div>
+              <div class="progress-track" style="margin-top:8px;" title="${esc(`${fmtDur(prog.elapsedSec)} / ${fmtDur(prog.totalSec)} (${pct.toFixed(1)}%)`)}"><span data-bar-for="${esc(t.id)}" style="width:${pct.toFixed(1)}%"></span></div>
               <div class="tl-card-foot">
                 <div class="tl-cost-line">
                   <span class="res-dot ${esc(t.res)}" style="width:7px;height:7px;"></span>
                   <span>${fmtNum(t.cost)}</span>
-                  <span class="tl-status-pill busy" style="margin-left:auto;">${done ? 'Ready' : 'Ongoing'}</span>
+                  <span style="margin-left:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--text-2);"><span data-pct-for="${esc(t.id)}" data-pct-fmt="short">${pct.toFixed(0)}%</span> &middot; ${fmtDur(prog.totalSec)}</span>
                 </div>
                 <div class="tl-card-btns">
                   <button class="btn btn-emerald btn-xs" data-act="complete" data-id="${esc(t.id)}">Complete</button>
