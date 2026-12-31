@@ -729,6 +729,228 @@
     .welcome-banner { padding: 20px; }
     .welcome-banner h1 { font-size: 26px; }
   }
+  /* Per-builder queue preview on Overview timer card */
+  .timer-queue-strip {
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11px; color: var(--text-2);
+  }
+  .timer-queue-strip .q-info {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .timer-queue-strip strong { color: var(--text); font-weight: 600; }
+  .timer-queue-strip .q-link {
+    color: var(--gold); font-weight: 600; cursor: pointer; flex-shrink: 0;
+    background: none; border: 0; padding: 0; font-size: 11px;
+  }
+  .timer-queue-strip .q-link:hover { text-decoration: underline; }
+
+  /* Per-Builder Timeline Lanes */
+  .tl-lanes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  .tl-lane {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: border-color 0.15s;
+  }
+  .tl-lane.drag-target { border-color: var(--gold); }
+  .tl-lane-head {
+    padding: 12px 15px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .tl-lane-title-wrap { min-width: 0; flex: 1; }
+  .tl-lane-title {
+    font-family: var(--font-display);
+    font-size: 18px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px; line-height: 1.1;
+  }
+  .tl-status-pill {
+    font-family: var(--font-body); font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 999px; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .tl-status-pill.busy { background: var(--emerald-soft); color: #5ce0a0; }
+  .tl-status-pill.idle { background: var(--surface-2); color: var(--text-3); }
+  .tl-status-pill.queued { background: var(--gold-soft); color: var(--gold); }
+  .tl-lane-meta {
+    font-size: 11.5px; color: var(--text-2); margin-top: 3px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .tl-lane-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+  .tl-track {
+    padding: 14px 15px;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .tl-node {
+    position: relative;
+    padding-left: 24px;
+    padding-bottom: 12px;
+  }
+  .tl-node:last-child { padding-bottom: 0; }
+  .tl-node::before {
+    content: "";
+    position: absolute; left: 6px; top: 18px; bottom: -2px; width: 2px;
+    background: rgba(255,255,255,0.09);
+  }
+  .tl-node:last-child::before { display: none; }
+  .tl-node.ongoing::before { background: linear-gradient(180deg, rgba(46,194,126,0.55), rgba(232,179,57,0.35)); }
+  .tl-dot {
+    position: absolute; left: 0; top: 12px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--surface-2);
+    border: 2px solid var(--gold);
+  }
+  .tl-node.ongoing .tl-dot {
+    background: var(--emerald);
+    border-color: rgba(46,194,126,0.35);
+    box-shadow: 0 0 0 3px rgba(46,194,126,0.16);
+  }
+  .tl-node.done .tl-dot { background: var(--emerald); border-color: var(--emerald); }
+  .tl-node.idle .tl-dot { background: var(--bg-elev); border-color: var(--text-3); }
+
+  .tl-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .tl-card:hover { border-color: var(--border-strong); background: #1a212d; }
+  .tl-node.ongoing .tl-card {
+    border-color: rgba(46,194,126,0.38);
+    background: linear-gradient(180deg, rgba(46,194,126,0.07), var(--surface));
+  }
+  .tl-node.done .tl-card { border-color: rgba(46,194,126,0.6); }
+  .tl-card.dragging { opacity: 0.45; border-style: dashed; }
+  .tl-card.drag-over { border-color: var(--gold); }
+
+  .tl-card-top {
+    display: flex; align-items: center; gap: 10px; min-width: 0;
+  }
+  .tl-card-main { min-width: 0; flex: 1; }
+  .tl-card-title {
+    font-weight: 600; font-size: 13px; color: var(--text);
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    cursor: pointer;
+  }
+  .tl-card-title:hover { color: var(--gold); }
+  .tl-dates {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    font-size: 11.2px; color: var(--text-2); margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tl-dates .finish { color: var(--text); font-weight: 600; }
+  .tl-dates .arrow { color: var(--text-3); }
+  .tl-note {
+    margin-top: 6px; font-size: 11px; color: var(--gold);
+    background: rgba(232,179,57,0.08); border-radius: 5px; padding: 3px 8px;
+    display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .tl-card-foot {
+    margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .tl-cost-line {
+    display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-2);
+  }
+  .tl-cost-line .dur { font-family: var(--font-mono); font-weight: 600; color: var(--text); }
+  .tl-card-btns { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .tl-empty-slot {
+    padding: 12px 14px; border-radius: 9px;
+    border: 1px dashed var(--border); background: rgba(255,255,255,0.015);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: 12px; color: var(--text-3);
+  }
+
+  /* Gantt View */
+  .gantt-wrap {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    overflow-x: auto;
+  }
+  .gantt-inner { min-width: 760px; }
+  .gantt-axis {
+    display: grid; grid-template-columns: 150px 1fr; gap: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+  }
+  .gantt-ticks { position: relative; height: 20px; }
+  .gantt-tick {
+    position: absolute; top: 0; transform: translateX(-50%);
+    font-size: 10.5px; font-family: var(--font-mono); color: var(--text-3); white-space: nowrap;
+  }
+  .gantt-tick:first-child { transform: none; }
+  .gantt-row {
+    display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center;
+    padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .gantt-row:last-child { border-bottom: 0; }
+  .gantt-label { font-size: 12px; font-weight: 600; color: var(--text); }
+  .gantt-label small { display: block; font-size: 10.5px; color: var(--text-3); font-weight: 400; }
+  .gantt-track {
+    position: relative; height: 34px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 7px; overflow: hidden;
+  }
+  .gantt-bar {
+    position: absolute; top: 3px; bottom: 3px; border-radius: 5px;
+    padding: 0 7px;
+    display: flex; align-items: center; gap: 4px;
+    font-size: 10.5px; font-weight: 600; color: #0e1318;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    cursor: pointer; border: 1px solid rgba(0,0,0,0.28);
+    transition: filter 0.12s;
+  }
+  .gantt-bar:hover { filter: brightness(1.12); z-index: 3; }
+  .gantt-bar.ongoing { background: linear-gradient(90deg, #2ec27e, #48d695); }
+  .gantt-bar.planned { background: linear-gradient(90deg, #e8b339, #f5c85b); }
+  .gantt-bar.planned.lab { background: linear-gradient(90deg, #38bdf8, #6fd1fa); }
+  .gantt-bar.planned.pet { background: linear-gradient(90deg, #2dd4bf, #5ce3d2); }
+
+  /* Form controls for Add / Edit Plan Modals */
+  .form-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  }
+  .form-field { display: flex; flex-direction: column; gap: 5px; }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-field label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3);
+  }
+  .form-field input, .form-field select, .form-field textarea {
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; outline: none;
+  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--gold); }
+  .slot-context-banner {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 14px; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-size: 12px; color: var(--text-2);
+  }
+  .slot-context-banner strong { color: var(--text); }
+  .picker-list {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 360px; overflow-y: auto; padding-right: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .tl-lanes { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 </style>
 </head>
@@ -876,25 +1098,29 @@
   <!-- VIEW: PLANNER -->
   <section id="view-planner" class="view">
     <div class="plan-summary" id="plan-summary"></div>
-    <div class="panel">
-      <div class="sec-head">
-        <h2 class="sec-title">Planned Upgrade Queue <span class="count-tag" id="plan-queue-cnt">0 items</span></h2>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button id="btn-plan-start-next" class="btn btn-gold btn-sm">Start Next Upgrade</button>
+    <div class="panel" style="margin-bottom:14px;">
+      <div class="sec-head" style="margin-bottom:0;">
+        <h2 class="sec-title">Builder &amp; Slot Timelines <span class="count-tag" id="plan-queue-cnt">0 items</span></h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <div class="seg" role="tablist" aria-label="Planner layout">
+            <button id="plan-view-timeline" class="active" data-plan-view="timeline">Timeline</button>
+            <button id="plan-view-gantt" data-plan-view="gantt">Gantt</button>
+          </div>
           <select id="plan-lane-filter" class="select-ctrl" aria-label="Filter queue lane">
-            <option value="all">All Lanes</option>
+            <option value="all">All Slots</option>
             <option value="builder">Builders &amp; Heroes</option>
             <option value="lab">Laboratory</option>
             <option value="pet">Pet House</option>
           </select>
-          <button id="btn-auto-spt" class="btn btn-sm" title="Queue shortest available upgrades">Auto: Quickest</button>
-          <button id="btn-auto-lpt" class="btn btn-sm" title="Queue longest available upgrades">Auto: Longest</button>
-          <button id="btn-auto-offense" class="btn btn-sm" title="Queue heroes and offense buildings">Auto: Offense</button>
-          <button id="btn-plan-clear" class="btn btn-danger btn-sm">Clear Plan</button>
+          <button id="btn-plan-start-next" class="btn btn-gold btn-sm">Start Next Upgrade</button>
+          <button id="btn-auto-spt" class="btn btn-sm" title="Queue shortest available upgrades across builders">Auto: Quickest</button>
+          <button id="btn-auto-lpt" class="btn btn-sm" title="Queue longest available upgrades across builders">Auto: Longest</button>
+          <button id="btn-auto-offense" class="btn btn-sm" title="Queue heroes and offense upgrades">Auto: Offense</button>
+          <button id="btn-plan-clear" class="btn btn-danger btn-sm">Clear All</button>
         </div>
       </div>
-      <div id="plan-list" class="list-stack"></div>
     </div>
+    <div id="plan-timeline-wrap"></div>
   </section>
 
   <!-- VIEW: WIKI -->
@@ -1067,6 +1293,84 @@
   </div>
 </div>
 
+<!-- ADD TO SLOT PLAN MODAL -->
+<div class="overlay" id="modal-slot-add" role="dialog" aria-modal="true" aria-labelledby="slot-add-title">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-head">
+      <div>
+        <h2 id="slot-add-title">Add to Builder Plan</h2>
+        <div id="slot-add-subtitle" style="font-size:11.5px;color:var(--text-3);"></div>
+      </div>
+      <button class="btn btn-ghost btn-icon" data-close="modal-slot-add" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="slot-context-banner" id="slot-add-context"></div>
+      <div class="toolbar" style="margin-bottom:10px;">
+        <div class="search-input" style="max-width:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="slot-add-search" type="search" placeholder="Search upgrades for this slot…">
+        </div>
+        <select id="slot-add-cat" class="select-ctrl" aria-label="Category filter"></select>
+        <select id="slot-add-sort" class="select-ctrl" aria-label="Sort candidates">
+          <option value="time_asc">Shortest First</option>
+          <option value="time_desc">Longest First</option>
+          <option value="cost_asc">Lowest Cost</option>
+          <option value="name">Name (A–Z)</option>
+        </select>
+      </div>
+      <div id="slot-add-list" class="picker-list"></div>
+    </div>
+    <div class="modal-foot" style="justify-content:space-between;">
+      <button id="btn-slot-add-open-timeline" class="btn btn-ghost">View Full Timeline &rarr;</button>
+      <button class="btn btn-gold" data-close="modal-slot-add">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PLANNED ITEM MODAL -->
+<div class="overlay" id="modal-plan-edit" role="dialog" aria-modal="true" aria-labelledby="plan-edit-title">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head">
+      <div>
+        <h2 id="plan-edit-title">Modify Planned Upgrade</h2>
+        <div id="plan-edit-subtitle" style="font-size:11.5px;color:var(--text-3);"></div>
+      </div>
+      <button class="btn btn-ghost btn-icon" data-close="modal-plan-edit" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="plan-edit-preview" class="slot-context-banner" style="margin-bottom:14px;"></div>
+      <div class="form-grid">
+        <div class="form-field full">
+          <label for="edit-plan-slot">Assigned Builder / Slot</label>
+          <select id="edit-plan-slot"></select>
+        </div>
+        <div class="form-field">
+          <label for="edit-plan-hours">Custom Duration (Hours)</label>
+          <input id="edit-plan-hours" type="number" min="0" step="0.5" placeholder="Use wiki default">
+        </div>
+        <div class="form-field">
+          <label for="edit-plan-cost">Custom Cost (Optional)</label>
+          <input id="edit-plan-cost" type="number" min="0" step="1000" placeholder="Use wiki default">
+        </div>
+        <div class="form-field full">
+          <label for="edit-plan-note">Note (Optional)</label>
+          <input id="edit-plan-note" type="text" maxlength="120" placeholder="e.g. Use Book of Building, wait for CWL…">
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-3);margin-top:10px;">
+        Leave Custom Duration blank to use the <strong>goblinsfarm.com</strong> time (with your Gold Pass boost).
+      </div>
+    </div>
+    <div class="modal-foot" style="justify-content:space-between;">
+      <button id="btn-plan-edit-delete" class="btn btn-danger btn-sm">Delete Item</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" data-close="modal-plan-edit">Cancel</button>
+        <button id="btn-plan-edit-save" class="btn btn-gold">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- TOASTS -->
 <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
 
@@ -1169,6 +1473,7 @@
         wikiCat: 'all',
         wikiSearch: '',
         planLane: 'all',
+        planView: 'timeline',
       },
     };
   }
@@ -1262,6 +1567,21 @@
     if (tomorrow) return `Tomorrow ${timeStr}`;
     const dateStr = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
     return `${dateStr} ${timeStr}`;
+  }
+  function fmtDateTime(tsMs) {
+    const d = new Date(tsMs);
+    const now = new Date();
+    const sameYear = d.getFullYear() === now.getFullYear();
+    const dateOpts = sameYear
+      ? { weekday: 'short', month: 'short', day: 'numeric' }
+      : { month: 'short', day: 'numeric', year: 'numeric' };
+    const dateStr = d.toLocaleDateString([], dateOpts);
+    const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return `${dateStr} · ${timeStr}`;
+  }
+  function fmtAxisDate(tsMs) {
+    const d = new Date(tsMs);
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString([], { hour: 'numeric', hour12: true }).replace(' ', '').toLowerCase();
   }
 
   function applyPass(val) {
@@ -1591,7 +1911,7 @@
       return copyCounters[k];
     };
 
-    function addEntry(arr, base, cat, name, lvl, cnt, timerSec, dataId) {
+    function addEntry(arr, base, cat, name, lvl, cnt, timerSec, dataId, metaFlags = {}) {
       const item = getWikiItem(cat, name);
       if (!item) return;
       const isWall = name === 'Wall';
@@ -1623,6 +1943,8 @@
             res: nxtRow ? nxtRow[2] : 'G',
             notified: false,
             fromExport: true,
+            isExtra: !!metaFlags.isExtra,
+            helperAssigned: !!metaFlags.helperAssigned,
           });
         }
       }
@@ -1635,7 +1957,8 @@
         const id = Number(obj.data);
         const lvl = Number(obj.lvl || 0);
         const cnt = Math.max(1, Number(obj.cnt || 1));
-        const timerSec = obj.helper_recurrent ? 0 : Number(obj.timer || 0);
+        // helper_recurrent means Builder's Apprentice / Lab Assistant is assigned daily — the upgrade timer itself is real!
+        const timerSec = Number(obj.timer || 0);
 
         if (id === 1000001) thLvl = Math.max(thLvl, lvl);
         if (id === 1000034) bhLvl = Math.max(bhLvl, lvl);
@@ -1655,7 +1978,10 @@
         if (!hit) { unknownIds.add(id); continue; }
         if (hit.cat === 'troops' && SUPER_TROOPS.has(hit.item.n)) continue;
 
-        addEntry(base === 'bb' ? bbEntries : homeEntries, base, hit.cat, hit.item.n, lvl, cnt, timerSec, id);
+        addEntry(base === 'bb' ? bbEntries : homeEntries, base, hit.cat, hit.item.n, lvl, cnt, timerSec, id, {
+          isExtra: !!obj.extra,
+          helperAssigned: !!obj.helper_recurrent || Number(obj.helper_timer || 0) > 0,
+        });
       }
     }
 
@@ -1839,12 +2165,182 @@
   }
 
   // Actions: Import, Plan, Start Timer, Complete, Potion, Cancel
+  // --- Per-Builder / Slot Timeline Helpers ---
+  function getLaneForCatBase(cat, base = state.mode) {
+    const m = CAT_META[cat];
+    if (!m) return 'builder';
+    if (base === 'bb') return m.lane === 'lab' ? 'lab' : 'builder';
+    return m.lane === 'hero' ? 'builder' : m.lane;
+  }
+
+  function slotLane(slotKey) {
+    if (!slotKey) return 'builder';
+    return String(slotKey).split(':')[0] || 'builder';
+  }
+
+  function slotLabel(slotKey, base = state.mode) {
+    if (!slotKey) return 'Builder';
+    const [lane, numStr] = String(slotKey).split(':');
+    const num = Number(numStr) || 1;
+    if (lane === 'lab') {
+      const baseName = base === 'bb' ? 'Star Lab' : 'Laboratory';
+      return num > 1 ? `${baseName} #${num} (Extra)` : baseName;
+    }
+    if (lane === 'pet') {
+      return num > 1 ? `Pet House #${num}` : 'Pet House';
+    }
+    return `Builder #${num}`;
+  }
+
+  function getSlotsForBase(base = state.mode) {
+    const bCap = getBuilderCap(base);
+    const activeB = state.timers.filter(t => t.base === base && getLaneForCatBase(t.cat, base) === 'builder').length;
+    const activeL = state.timers.filter(t => t.base === base && getLaneForCatBase(t.cat, base) === 'lab').length;
+    const activeP = state.timers.filter(t => t.base === base && getLaneForCatBase(t.cat, base) === 'pet').length;
+    const totalB = Math.max(bCap, activeB);
+    const totalL = Math.max(1, activeL);
+    const totalP = base === 'home' ? Math.max(1, activeP) : 0;
+    const slots = [];
+    for (let i = 1; i <= totalB; i++) {
+      slots.push({ slotKey: `builder:${i}`, lane: 'builder', num: i, label: i > bCap ? `Builder #${i} (Extra)` : `Builder #${i}` });
+    }
+    for (let i = 1; i <= totalL; i++) {
+      const labName = base === 'bb' ? 'Star Lab' : 'Laboratory';
+      slots.push({ slotKey: `lab:${i}`, lane: 'lab', num: i, label: i > 1 ? `${labName} #${i} (Extra)` : labName });
+    }
+    for (let i = 1; i <= totalP; i++) {
+      slots.push({ slotKey: `pet:${i}`, lane: 'pet', num: i, label: i > 1 ? `Pet House #${i}` : 'Pet House' });
+    }
+    return slots;
+  }
+
+  function getPlanDurationSec(p) {
+    if (p.customSec != null && !isNaN(p.customSec)) return Math.max(0, Math.round(Number(p.customSec)));
+    return p.isWall ? 0 : applyPass(p.baseSec || 0);
+  }
+
+  function getPlanCost(p) {
+    if (p.customCost != null && !isNaN(p.customCost)) return Math.max(0, Math.round(Number(p.customCost)));
+    return applyPassCost(p.cost || 0);
+  }
+
+  function ensureSlotAssignments(base = state.mode) {
+    let changed = false;
+    const active = state.timers.filter(t => t.base === base);
+    const bCap = getBuilderCap(base);
+
+    // Track occupied slots per lane
+    const usedSlots = new Set();
+    // Keep valid existing slotKeys first (sorted by endsAt for deterministic ordering)
+    const sortedActive = active.slice().sort((a, b) => a.endsAt - b.endsAt);
+    for (const t of sortedActive) {
+      const lane = getLaneForCatBase(t.cat, base);
+      if (t.slotKey && slotLane(t.slotKey) === lane && !usedSlots.has(t.slotKey)) {
+        usedSlots.add(t.slotKey);
+      } else {
+        t.slotKey = null;
+      }
+    }
+    for (const t of sortedActive) {
+      if (t.slotKey) continue;
+      const lane = getLaneForCatBase(t.cat, base);
+      let i = 1;
+      while (usedSlots.has(`${lane}:${i}`)) i++;
+      t.slotKey = `${lane}:${i}`;
+      usedSlots.add(t.slotKey);
+      changed = true;
+    }
+
+    // Ensure every plan item has a valid slotKey compatible with its lane
+    const validKeys = new Set(getSlotsForBase(base).map(s => s.slotKey));
+    const slotEnd = {};
+    const now = Date.now();
+    for (const s of getSlotsForBase(base)) slotEnd[s.slotKey] = now;
+    for (const t of active) {
+      if (t.slotKey && t.endsAt > (slotEnd[t.slotKey] || now)) slotEnd[t.slotKey] = t.endsAt;
+    }
+
+    const basePlan = state.plan.filter(p => p.base === base);
+    for (const p of basePlan) {
+      const lane = getLaneForCatBase(p.cat, base);
+      const valid = p.slotKey && validKeys.has(p.slotKey) && slotLane(p.slotKey) === lane;
+      if (!valid) {
+        if (lane === 'lab') p.slotKey = 'lab:1';
+        else if (lane === 'pet') p.slotKey = 'pet:1';
+        else {
+          let bestKey = 'builder:1';
+          for (let i = 2; i <= bCap; i++) {
+            const k = `builder:${i}`;
+            if ((slotEnd[k] || now) < (slotEnd[bestKey] || now)) bestKey = k;
+          }
+          p.slotKey = bestKey;
+        }
+        changed = true;
+      }
+      slotEnd[p.slotKey] = (slotEnd[p.slotKey] || now) + getPlanDurationSec(p) * 1000;
+    }
+    if (changed) saveState();
+  }
+
+  function buildSlotTimelines(base = state.mode) {
+    ensureSlotAssignments(base);
+    const now = Date.now();
+    const slots = getSlotsForBase(base);
+    const active = state.timers.filter(t => t.base === base);
+    const basePlan = state.plan.filter(p => p.base === base);
+
+    return slots.map(s => {
+      const timersOnSlot = active.filter(t => t.slotKey === s.slotKey).sort((a, b) => a.endsAt - b.endsAt);
+      const timer = timersOnSlot[0] || null;
+      const timerStartAt = timer ? (timer.startedAt || (timer.endsAt - (timer.durationSec || 0) * 1000)) : null;
+      const timerEndAt = timer ? Math.max(now, timer.endsAt) : now;
+
+      let cursor = timerEndAt;
+      let queuedSec = 0;
+      const items = [];
+      for (const p of basePlan) {
+        if (p.slotKey !== s.slotKey) continue;
+        const dur = getPlanDurationSec(p);
+        const effCost = getPlanCost(p);
+        const startAt = cursor;
+        const endAt = startAt + dur * 1000;
+        cursor = endAt;
+        queuedSec += dur;
+        items.push({ ...p, dur, effCost, queueLane: s.lane, startAt, endAt });
+      }
+      return {
+        ...s,
+        timer,
+        timerStartAt,
+        timerEndAt: timer ? timer.endsAt : null,
+        items,
+        queuedSec,
+        finishAt: cursor,
+        nextStartAt: cursor,
+      };
+    });
+  }
+
+  function pickEarliestSlotForLane(lane, base = state.mode) {
+    const tls = buildSlotTimelines(base).filter(s => s.lane === lane);
+    if (!tls.length) return lane === 'lab' ? 'lab:1' : lane === 'pet' ? 'pet:1' : 'builder:1';
+    let best = tls[0];
+    for (const s of tls) {
+      if (s.finishAt < best.finishAt) best = s;
+    }
+    return best.slotKey;
+  }
+
+  function getSlotEndTime(slotKey, base = state.mode) {
+    const tl = buildSlotTimelines(base).find(s => s.slotKey === slotKey);
+    return tl ? tl.finishAt : Date.now();
+  }
+
   function commitImport(parsed) {
     if (parsed.home) state.village.home = parsed.home;
     if (parsed.bb) state.village.bb = parsed.bb;
     state.settings.builders = parsed.detectedBuilders;
     state.settings.bbBuilders = parsed.detectedBBBuilders;
-    // Keep any manual timers only if user wants? Replace timers with fresh export timers for imported bases!
     const importedBases = new Set();
     if (parsed.home) importedBases.add('home');
     if (parsed.bb) importedBases.add('bb');
@@ -1863,51 +2359,66 @@
     });
     state.lastImportAt = Date.now();
     state.lastImportSource = parsed.tag;
+    if (parsed.home) ensureSlotAssignments('home');
+    if (parsed.bb) ensureSlotAssignments('bb');
     saveState();
     renderAll();
     closeOverlay('modal-import');
     toast(`Imported ${parsed.tag} (TH${parsed.thLvl}) · ${parsed.timers.length} active timer${parsed.timers.length === 1 ? '' : 's'} detected`, 'ok');
   }
 
-  function addToPlan(rec) {
-    const exists = state.plan.some(p => p.base === state.mode && p.uid === rec.uid && p.toLvl === rec.toLvl);
+  function addToPlan(rec, preferredSlotKey = null, silent = false) {
+    const base = rec.base || state.mode;
+    const exists = state.plan.some(p => p.base === base && p.uid === rec.uid && p.toLvl === rec.toLvl);
     if (exists) {
-      toast(`${rec.name} (Lv ${rec.toLvl}) is already in your plan`, 'gold');
-      return;
+      if (!silent) toast(`${rec.name} (Lv ${rec.toLvl}) is already in your plan`, 'gold');
+      return null;
     }
-    if (state.timers.some(t => t.base === state.mode && t.uid === rec.uid && t.toLvl === rec.toLvl)) {
-      toast(`${rec.name} (Lv ${rec.toLvl}) is already upgrading`, 'gold');
-      return;
+    if (state.timers.some(t => t.base === base && t.uid === rec.uid && t.toLvl === rec.toLvl)) {
+      if (!silent) toast(`${rec.name} (Lv ${rec.toLvl}) is already upgrading`, 'gold');
+      return null;
     }
-    state.plan.push({
+    const lane = getLaneForCatBase(rec.cat, base);
+    const slotKey = (preferredSlotKey && slotLane(preferredSlotKey) === lane)
+      ? preferredSlotKey
+      : pickEarliestSlotForLane(lane, base);
+
+    const item = {
       id: uid(),
-      base: state.mode,
+      base,
       uid: rec.uid,
       cat: rec.cat,
       name: rec.name,
       copyIdx: rec.copyIdx,
       fromLvl: rec.fromLvl,
       toLvl: rec.toLvl,
-      lane: rec.lane,
+      lane: rec.lane || getDisplayLane(rec.cat),
+      slotKey,
       baseSec: rec.baseSec,
-      cost: rec.unitCost ?? rec.cost,
-      res: rec.res,
+      cost: rec.unitCost ?? rec.cost ?? 0,
+      res: rec.res || 'G',
       isWall: !!rec.isWall,
-    });
+      customSec: null,
+      customCost: null,
+      note: '',
+    };
+    state.plan.push(item);
     saveState();
     renderAll();
-    toast(`Planned ${rec.name} Lv ${rec.fromLvl} → ${rec.toLvl}`, 'gold');
+    if (activeSlotAddKey && document.getElementById('modal-slot-add').classList.contains('open')) {
+      renderSlotAddModal();
+    }
+    if (!silent) toast(`Added ${rec.name} Lv ${rec.fromLvl} → ${rec.toLvl} to ${slotLabel(slotKey, base)}`, 'gold');
+    return item;
   }
 
-  function startUpgrade(obj) {
-    // obj can be a plan item or an upgrade candidate
+  function startUpgrade(obj, preferredSlotKey = null) {
     const base = obj.base || state.mode;
-    const lane = getLaneForCat(obj.cat);
-    const activeSame = state.timers.filter(t => t.base === base && getLaneForCat(t.cat) === lane);
+    const lane = getLaneForCatBase(obj.cat, base);
+    const activeSame = state.timers.filter(t => t.base === base && getLaneForCatBase(t.cat, base) === lane);
     const cap = getSlotCap(lane, base);
 
     if (obj.name === 'Wall') {
-      // Instant upgrade!
       bumpEntryLevel(base, obj.uid, obj.toLvl);
       state.plan = state.plan.filter(p => !(p.base === base && p.uid === obj.uid && p.toLvl === obj.toLvl));
       saveState(); renderAll();
@@ -1920,13 +2431,30 @@
       return;
     }
 
-    const durationSec = Math.max(1, applyPass(obj.baseSec || obj.unitSec || obj.secs || 60));
-    const now = Date.now();
-
-    if (activeSame.length >= cap) {
+    // Choose target slotKey (respect preferredSlotKey/obj.slotKey if unoccupied)
+    const desired = preferredSlotKey || obj.slotKey || null;
+    const occupied = new Set(activeSame.map(t => t.slotKey));
+    let assignedSlot = null;
+    if (desired && slotLane(desired) === lane && !occupied.has(desired)) {
+      assignedSlot = desired;
+    } else if (activeSame.length < cap) {
+      if (lane === 'lab') assignedSlot = 'lab:1';
+      else if (lane === 'pet') assignedSlot = 'pet:1';
+      else {
+        for (let i = 1; i <= cap; i++) {
+          if (!occupied.has(`builder:${i}`)) { assignedSlot = `builder:${i}`; break; }
+        }
+      }
+    } else {
       const proceed = confirm(`All ${cap} ${lane === 'lab' ? 'Lab' : lane === 'pet' ? 'Pet House' : 'Builder'} slot(s) are currently busy. Start anyway (e.g. Goblin Builder)?`);
       if (!proceed) return;
+      let i = 1;
+      while (occupied.has(`${lane}:${i}`)) i++;
+      assignedSlot = `${lane}:${i}`;
     }
+
+    const durationSec = Math.max(1, obj.customSec != null ? Number(obj.customSec) : applyPass(obj.baseSec || obj.unitSec || obj.secs || 60));
+    const now = Date.now();
 
     state.timers.push({
       id: uid(),
@@ -1938,33 +2466,34 @@
       fromLvl: obj.fromLvl,
       toLvl: obj.toLvl,
       lane: getDisplayLane(obj.cat),
+      slotKey: assignedSlot,
       startedAt: now,
       endsAt: now + durationSec * 1000,
       durationSec,
       baseSec: obj.baseSec || durationSec,
-      cost: obj.unitCost ?? obj.cost ?? 0,
+      cost: obj.customCost != null ? Number(obj.customCost) : (obj.unitCost ?? obj.cost ?? 0),
       res: obj.res || 'G',
       notified: false,
     });
     state.plan = state.plan.filter(p => !(p.base === base && p.uid === obj.uid && p.toLvl === obj.toLvl));
     saveState();
     renderAll();
-    toast(`Started ${obj.name} Lv ${obj.fromLvl} → ${obj.toLvl} (${fmtDur(durationSec)})`, 'ok');
+    toast(`Started ${obj.name} Lv ${obj.fromLvl} → ${obj.toLvl} on ${slotLabel(assignedSlot, base)} (${fmtDur(durationSec)})`, 'ok');
   }
 
-  function startNextPlanned(preferredLane = 'all') {
-    const queue = state.plan.filter(p => p.base === state.mode && (preferredLane === 'all' || getLaneForCat(p.cat) === preferredLane));
+  function startNextPlanned(preferredLane = 'all', specificSlotKey = null) {
+    ensureSlotAssignments(state.mode);
+    let queue = state.plan.filter(p => p.base === state.mode);
+    if (specificSlotKey) queue = queue.filter(p => p.slotKey === specificSlotKey);
+    else if (preferredLane !== 'all') queue = queue.filter(p => getLaneForCatBase(p.cat, state.mode) === preferredLane);
+
     if (!queue.length) {
-      toast('No planned upgrades in queue. Add some from Next Upgrades!', 'gold');
+      toast(specificSlotKey ? `No upgrades queued for ${slotLabel(specificSlotKey)}` : 'No planned upgrades in queue.', 'gold');
       return;
     }
-    // Find first item whose slot is free; fallback to first item
-    const nextFree = queue.find(p => {
-      const lane = getLaneForCat(p.cat);
-      const used = state.timers.filter(t => t.base === state.mode && getLaneForCat(t.cat) === lane).length;
-      return used < getSlotCap(lane, state.mode);
-    });
-    startUpgrade(nextFree || queue[0]);
+    const occupied = new Set(state.timers.filter(t => t.base === state.mode).map(t => t.slotKey));
+    const nextFree = queue.find(p => !occupied.has(p.slotKey)) || queue[0];
+    startUpgrade(nextFree, nextFree.slotKey);
   }
 
   function bumpEntryLevel(base, entryUid, targetLvl) {
@@ -1972,10 +2501,6 @@
     if (!v) return;
     const entry = v.entries.find(e => e.uid === entryUid);
     if (!entry) return;
-    if (entry.name === 'Wall') {
-      entry.lvl = Math.max(entry.lvl, targetLvl);
-      return;
-    }
     entry.lvl = Math.max(entry.lvl, targetLvl);
     if (entry.name === 'Town Hall' && base === 'home') v.th = Math.max(v.th, targetLvl);
     if (entry.name === 'Builder Hall' && base === 'bb') v.bh = Math.max(v.bh, targetLvl);
@@ -1985,28 +2510,36 @@
     const idx = state.timers.findIndex(t => t.id === timerId);
     if (idx === -1) return;
     const t = state.timers[idx];
+    const freedSlot = t.slotKey;
     bumpEntryLevel(t.base, t.uid, t.toLvl);
     state.timers.splice(idx, 1);
+    const nextOnSlot = state.plan.find(p => p.base === t.base && p.slotKey === freedSlot);
     saveState();
     renderAll();
-    toast(`Completed ${t.name} Lv ${t.toLvl}!`, 'ok');
+    if (nextOnSlot) {
+      toast(`Completed ${t.name} Lv ${t.toLvl}! ${slotLabel(freedSlot, t.base)} is ready for ${nextOnSlot.name} Lv ${nextOnSlot.toLvl}.`, 'ok');
+    } else {
+      toast(`Completed ${t.name} Lv ${t.toLvl}!`, 'ok');
+    }
   }
 
   function cancelTimer(timerId, returnToPlan = true) {
     const idx = state.timers.findIndex(t => t.id === timerId);
     if (idx === -1) return;
     const t = state.timers[idx];
+    const slotKey = t.slotKey || pickEarliestSlotForLane(getLaneForCatBase(t.cat, t.base), t.base);
     state.timers.splice(idx, 1);
     if (returnToPlan) {
       state.plan.unshift({
         id: uid(), base: t.base, uid: t.uid, cat: t.cat, name: t.name,
         copyIdx: t.copyIdx, fromLvl: t.fromLvl, toLvl: t.toLvl, lane: t.lane,
-        baseSec: t.baseSec, cost: t.cost, res: t.res,
+        slotKey, baseSec: t.baseSec, cost: t.cost, res: t.res,
+        customSec: null, customCost: null, note: '',
       });
     }
     saveState();
     renderAll();
-    toast(returnToPlan ? `Returned ${t.name} to Planner` : `Cancelled ${t.name} timer`, 'gold');
+    toast(returnToPlan ? `Returned ${t.name} to ${slotLabel(slotKey, t.base)} queue` : `Cancelled ${t.name} timer`, 'gold');
   }
 
   function boostTimer(timerId, subtractSec) {
@@ -2014,9 +2547,8 @@
     if (!t) return;
     t.endsAt = Math.max(Date.now(), t.endsAt - subtractSec * 1000);
     saveState();
-    updateTimerClocksOnly();
-    renderKPIsAndCounts();
-    toast(`Boosted ${t.name} by ${fmtDur(subtractSec)}`, 'gold');
+    renderAll();
+    toast(`Boosted ${t.name} by ${fmtDur(subtractSec)} — timeline updated`, 'gold');
   }
 
   function applyBuilderPotion() {
@@ -2031,10 +2563,20 @@
     }
     saveState();
     renderAll();
-    toast(`Builder Potion applied (-9h) to ${active.length} timer${active.length === 1 ? '' : 's'}!`, 'ok');
+    toast(`Builder Potion applied (-9h) to ${active.length} timer${active.length === 1 ? '' : 's'} — timelines updated!`, 'ok');
   }
 
-  // Auto-Planner presets
+  function clearSlotQueue(slotKey) {
+    const items = state.plan.filter(p => p.base === state.mode && p.slotKey === slotKey);
+    if (!items.length) return;
+    if (!confirm(`Clear all ${items.length} planned item(s) from ${slotLabel(slotKey)}?`)) return;
+    state.plan = state.plan.filter(p => !(p.base === state.mode && p.slotKey === slotKey));
+    saveState();
+    renderAll();
+    toast(`Cleared ${slotLabel(slotKey)} queue`, 'gold');
+  }
+
+  // Auto-Planner presets (distributes evenly onto earliest-finishing slots!)
   function autoPopulatePlan(strategy) {
     const upg = computeUpgradeData();
     let candidates = upg.nextList.filter(r => !r.isWall && !state.plan.some(p => p.base === state.mode && p.uid === r.uid && p.toLvl === r.toLvl));
@@ -2053,59 +2595,188 @@
       return;
     }
     for (const rec of picks) {
-      state.plan.push({
-        id: uid(), base: state.mode, uid: rec.uid, cat: rec.cat, name: rec.name,
-        copyIdx: rec.copyIdx, fromLvl: rec.fromLvl, toLvl: rec.toLvl, lane: rec.lane,
-        baseSec: rec.baseSec, cost: rec.unitCost ?? rec.cost, res: rec.res,
-      });
+      addToPlan(rec, null, true);
     }
     saveState();
     renderAll();
-    toast(`Added ${picks.length} upgrade${picks.length === 1 ? '' : 's'} to Plan`, 'ok');
+    toast(`Auto-scheduled ${picks.length} upgrade${picks.length === 1 ? '' : 's'} across slots`, 'ok');
   }
 
-  // Compute simulated schedule (start -> end timestamps) for Planner items
+  // Aggregate summary across all slot timelines (backward-compatible helper)
   function simulatePlanSchedule(planItems) {
-    const now = Date.now();
-    const active = state.timers.filter(t => t.base === state.mode);
-    const bCap = getBuilderCap(state.mode);
-    const bSlots = active
-      .filter(t => getLaneForCat(t.cat) === 'builder')
-      .map(t => Math.max(now, t.endsAt));
-    while (bSlots.length < bCap) bSlots.push(now);
-
-    const labSlots = active.filter(t => getLaneForCat(t.cat) === 'lab').map(t => Math.max(now, t.endsAt));
-    if (!labSlots.length) labSlots.push(now);
-    const petSlots = active.filter(t => getLaneForCat(t.cat) === 'pet').map(t => Math.max(now, t.endsAt));
-    if (!petSlots.length) petSlots.push(now);
-
+    const timelines = buildSlotTimelines(state.mode);
+    const idSet = new Set(planItems.map(p => p.id));
     const scheduled = [];
     let builderSec = 0, labSec = 0, petSec = 0;
     const resSum = { G: 0, E: 0, DE: 0 };
+    const now = Date.now();
+    let builderEnd = now, overallEnd = now;
 
-    for (const p of planItems) {
-      const dur = p.isWall ? 0 : applyPass(p.baseSec || 0);
-      const lane = getLaneForCat(p.cat);
-      const pool = lane === 'lab' ? labSlots : lane === 'pet' ? petSlots : bSlots;
-      let minIdx = 0;
-      for (let i = 1; i < pool.length; i++) if (pool[i] < pool[minIdx]) minIdx = i;
-      const startAt = pool[minIdx];
-      const endAt = startAt + dur * 1000;
-      pool[minIdx] = endAt;
+    for (const tl of timelines) {
+      if (tl.lane === 'builder' && tl.finishAt > builderEnd) builderEnd = tl.finishAt;
+      if (tl.finishAt > overallEnd) overallEnd = tl.finishAt;
+      for (const item of tl.items) {
+        if (!idSet.has(item.id)) continue;
+        scheduled.push({ ...item, cost: item.effCost, slotNum: tl.num, slotLabel: tl.label });
+        if (tl.lane === 'lab') labSec += item.dur;
+        else if (tl.lane === 'pet') petSec += item.dur;
+        else builderSec += item.dur;
+        if (item.res === 'G' || item.res === 'E' || item.res === 'DE') resSum[item.res] += item.effCost;
+      }
+    }
+    scheduled.sort((a, b) => a.startAt - b.startAt);
+    return { scheduled, timelines, builderSec, labSec, petSec, resSum, overallEnd, builderEnd };
+  }
 
-      if (lane === 'lab') labSec += dur;
-      else if (lane === 'pet') petSec += dur;
-      else builderSec += dur;
+  // --- Add-to-Slot-Plan Modal ---
+  let activeSlotAddKey = null;
+  function openSlotAddModal(slotKey) {
+    ensureSlotAssignments(state.mode);
+    activeSlotAddKey = slotKey;
+    const lane = slotLane(slotKey);
+    const catSel = document.getElementById('slot-add-cat');
+    const laneCats = Object.entries(CAT_META).filter(([k, m]) => m.base === state.mode && getLaneForCatBase(k, state.mode) === lane);
+    catSel.innerHTML = `<option value="all">All (${lane === 'lab' ? 'Lab' : lane === 'pet' ? 'Pets' : 'Builder'})</option>` +
+      laneCats.map(([k, m]) => `<option value="${k}">${esc(m.label)}</option>`).join('');
+    document.getElementById('slot-add-search').value = '';
+    renderSlotAddModal();
+    openOverlay('modal-slot-add');
+  }
 
-      const cost = applyPassCost(p.cost || 0);
-      if (p.res === 'G' || p.res === 'E' || p.res === 'DE') resSum[p.res] += cost;
+  function renderSlotAddModal() {
+    if (!activeSlotAddKey) return;
+    const tl = buildSlotTimelines(state.mode).find(s => s.slotKey === activeSlotAddKey);
+    if (!tl) return;
+    const label = tl.label;
+    const ongoingTxt = tl.timer
+      ? `Ongoing: <strong>${esc(tl.timer.name)}${tl.timer.copyIdx > 1 ? ` #${tl.timer.copyIdx}` : ''} Lv ${tl.timer.fromLvl}&rarr;${tl.timer.toLvl}</strong> (ends ${esc(fmtDateTime(tl.timer.endsAt))})`
+      : `<strong>Idle now</strong> — ready to start immediately`;
 
-      scheduled.push({ ...p, dur, cost, queueLane: lane, slotNum: minIdx + 1, startAt, endAt });
+    document.getElementById('slot-add-title').textContent = `Add to ${label} Plan`;
+    document.getElementById('slot-add-subtitle').textContent = tl.items.length
+      ? `${tl.items.length} item${tl.items.length === 1 ? '' : 's'} currently queued in this slot`
+      : 'Queue your next upgrade(s) for this slot';
+    document.getElementById('slot-add-context').innerHTML = `
+      <div>${ongoingTxt}</div>
+      <div>Next item starts: <strong>${esc(fmtDateTime(tl.nextStartAt))}</strong></div>
+    `;
+
+    const q = document.getElementById('slot-add-search').value.toLowerCase().trim();
+    const catFilter = document.getElementById('slot-add-cat').value;
+    const sort = document.getElementById('slot-add-sort').value;
+
+    const upg = computeUpgradeData();
+    // Build multi-level aware next available step per entry (accounts for already planned levels of the same entry!)
+    const plannedMaxByUid = {};
+    for (const p of state.plan.filter(x => x.base === state.mode)) {
+      plannedMaxByUid[p.uid] = Math.max(plannedMaxByUid[p.uid] || 0, p.toLvl);
     }
 
-    const overallEnd = scheduled.length ? Math.max(...scheduled.map(s => s.endAt)) : now;
-    const builderEnd = Math.max(...bSlots);
-    return { scheduled, builderSec, labSec, petSec, resSum, overallEnd, builderEnd };
+    const candidateMap = new Map();
+    for (const rec of upg.allList) {
+      if (rec.isWall) continue;
+      if (getLaneForCatBase(rec.cat, state.mode) !== tl.lane) continue;
+      if (catFilter !== 'all' && rec.cat !== catFilter) continue;
+      if (q && !rec.name.toLowerCase().includes(q)) continue;
+      const minTarget = (plannedMaxByUid[rec.uid] || 0) + 1;
+      if (rec.toLvl < minTarget) continue;
+      if (!candidateMap.has(rec.uid) || rec.toLvl < candidateMap.get(rec.uid).toLvl) {
+        candidateMap.set(rec.uid, rec);
+      }
+    }
+
+    let rows = [...candidateMap.values()];
+    if (sort === 'time_asc') rows.sort((a, b) => a.secs - b.secs || a.name.localeCompare(b.name));
+    else if (sort === 'time_desc') rows.sort((a, b) => b.secs - a.secs || a.name.localeCompare(b.name));
+    else if (sort === 'cost_asc') rows.sort((a, b) => a.cost - b.cost);
+    else if (sort === 'name') rows.sort((a, b) => a.name.localeCompare(b.name) || a.fromLvl - b.fromLvl);
+
+    const listEl = document.getElementById('slot-add-list');
+    if (!curVillage()) {
+      listEl.innerHTML = `<div class="empty-state"><strong>No village imported</strong>Import your village JSON first to pick upgrades.</div>`;
+      return;
+    }
+    if (!rows.length) {
+      listEl.innerHTML = `<div class="empty-state">No available upgrades match your filter for this slot.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = rows.slice(0, 80).map(r => {
+      const estEnd = tl.nextStartAt + applyPass(r.baseSec || 0) * 1000;
+      const alreadyHasEarlier = (plannedMaxByUid[r.uid] || 0) > 0;
+      const encoded = encodeURIComponent(JSON.stringify({
+        base: state.mode, uid: r.uid, cat: r.cat, name: r.name, copyIdx: r.copyIdx,
+        fromLvl: r.fromLvl, toLvl: r.toLvl, baseSec: r.baseSec,
+        unitCost: r.unitCost ?? r.cost, res: r.res, lane: r.lane, isWall: false,
+      }));
+      return `
+        <div class="row-item">
+          ${itemArtHtml(r.item, 'sm', r.name)}
+          <div class="row-main">
+            <div class="row-title" style="cursor:default;">
+              ${esc(r.name)}${r.copyIdx > 1 ? ` #${r.copyIdx}` : ''}
+              <span class="lvl-badge up">Lv ${r.fromLvl} &rarr; ${r.toLvl}</span>
+              ${alreadyHasEarlier ? `<span class="lvl-badge">Next after queued</span>` : ''}
+            </div>
+            <div class="row-sub">
+              <span>${fmtDur(r.unitSec ?? r.secs)}</span>
+              <span>&middot;</span>
+              <span class="res-dot ${esc(r.res)}" style="width:7px;height:7px;"></span><span>${fmtNum(r.unitCost ?? r.cost)}</span>
+              <span>&middot;</span>
+              <span>Done: <strong>${esc(fmtDateTime(estEnd))}</strong></span>
+            </div>
+          </div>
+          <button class="btn btn-gold btn-xs" data-slot-add-payload="${encoded}">+ Add</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // --- Edit Planned Item Modal ---
+  let editingPlanId = null;
+  function openEditPlanModal(planId) {
+    const p = state.plan.find(x => x.id === planId);
+    if (!p) return;
+    editingPlanId = planId;
+    const lane = getLaneForCatBase(p.cat, p.base);
+    const tlList = buildSlotTimelines(p.base).filter(s => s.lane === lane);
+    const curTl = tlList.find(s => s.slotKey === p.slotKey);
+    const curItem = curTl ? curTl.items.find(x => x.id === p.id) : null;
+
+    document.getElementById('plan-edit-title').textContent = `Modify: ${p.name}${p.copyIdx > 1 ? ` #${p.copyIdx}` : ''}`;
+    document.getElementById('plan-edit-subtitle').textContent = `Lv ${p.fromLvl} → ${p.toLvl} · Currently on ${slotLabel(p.slotKey, p.base)}`;
+    document.getElementById('plan-edit-preview').innerHTML = curItem
+      ? `<div>Scheduled: <strong>${esc(fmtDateTime(curItem.startAt))}</strong> &rarr; <strong>${esc(fmtDateTime(curItem.endAt))}</strong></div><div>Wiki default: ${fmtDur(applyPass(p.baseSec || 0))} &middot; ${fmtNum(applyPassCost(p.cost || 0))} ${resLabel(p.res)}</div>`
+      : `<div>Wiki default: ${fmtDur(applyPass(p.baseSec || 0))} &middot; ${fmtNum(applyPassCost(p.cost || 0))} ${resLabel(p.res)}</div>`;
+
+    const slotSel = document.getElementById('edit-plan-slot');
+    slotSel.innerHTML = tlList.map(s => `<option value="${esc(s.slotKey)}" ${s.slotKey === p.slotKey ? 'selected' : ''}>${esc(s.label)} (${s.timer ? `ends ${fmtDateTime(s.finishAt)}` : s.items.length ? `${s.items.length} queued, ends ${fmtDateTime(s.finishAt)}` : 'Idle now'})</option>`).join('');
+
+    document.getElementById('edit-plan-hours').value = p.customSec != null ? (p.customSec / 3600).toString() : '';
+    document.getElementById('edit-plan-cost').value = p.customCost != null ? String(p.customCost) : '';
+    document.getElementById('edit-plan-note').value = p.note || '';
+
+    openOverlay('modal-plan-edit');
+  }
+
+  function saveEditPlanModal() {
+    if (!editingPlanId) return;
+    const p = state.plan.find(x => x.id === editingPlanId);
+    if (!p) return;
+    const newSlot = document.getElementById('edit-plan-slot').value;
+    const hrsRaw = document.getElementById('edit-plan-hours').value.trim();
+    const costRaw = document.getElementById('edit-plan-cost').value.trim();
+    const note = document.getElementById('edit-plan-note').value.trim();
+
+    p.slotKey = newSlot;
+    p.customSec = hrsRaw !== '' && !isNaN(Number(hrsRaw)) ? Math.max(0, Math.round(Number(hrsRaw) * 3600)) : null;
+    p.customCost = costRaw !== '' && !isNaN(Number(costRaw)) ? Math.max(0, Math.round(Number(costRaw))) : null;
+    p.note = note;
+
+    saveState();
+    renderAll();
+    closeOverlay('modal-plan-edit');
+    toast(`Updated ${p.name} Lv ${p.fromLvl} → ${p.toLvl} (${slotLabel(newSlot, p.base)})`, 'ok');
   }
 
   // Rendering
@@ -2218,7 +2889,8 @@
 
   function renderActiveTimers() {
     const container = document.getElementById('active-timers-container');
-    const active = state.timers.filter(t => t.base === state.mode).sort((a, b) => a.endsAt - b.endsAt);
+    const timelines = buildSlotTimelines(state.mode);
+    const active = timelines.filter(s => s.timer).sort((a, b) => a.timer.endsAt - b.timer.endsAt);
     document.getElementById('active-timers-badge').textContent = `${active.length} running`;
 
     if (!active.length) {
@@ -2226,48 +2898,65 @@
       return;
     }
 
+    const bBusy = active.filter(s => s.lane === 'builder').length;
+    const lBusy = active.filter(s => s.lane === 'lab').length;
+    const pBusy = active.filter(s => s.lane === 'pet').length;
     const groups = [
-      { key: 'builder', label: `Builders & Heroes (${active.filter(t => getLaneForCat(t.cat)==='builder').length}/${getBuilderCap(state.mode)})` },
-      { key: 'lab', label: `Laboratory (${active.filter(t => getLaneForCat(t.cat)==='lab').length}/1)` },
+      { key: 'builder', label: `Builders & Heroes (${bBusy}/${Math.max(getBuilderCap(state.mode), bBusy)})` },
+      { key: 'lab', label: `Laboratory (${lBusy}/${Math.max(1, lBusy)})` },
     ];
     if (state.mode === 'home') {
-      groups.push({ key: 'pet', label: `Pet House (${active.filter(t => getLaneForCat(t.cat)==='pet').length}/1)` });
+      groups.push({ key: 'pet', label: `Pet House (${pBusy}/${Math.max(1, pBusy)})` });
     }
 
     const now = Date.now();
     let html = '';
     for (const g of groups) {
-      const list = active.filter(t => getLaneForCat(t.cat) === g.key);
+      const list = active.filter(s => s.lane === g.key);
       if (!list.length) continue;
       html += `<div class="lane-label"><span>${esc(g.label)}</span></div><div class="timers-grid">`;
-      for (const t of list) {
+      for (const tl of list) {
+        const t = tl.timer;
         const item = getWikiItem(t.cat, t.name);
         const remSec = Math.max(0, (t.endsAt - now) / 1000);
         const done = remSec <= 0;
         const pct = t.durationSec > 0 ? Math.min(100, Math.max(0, ((t.durationSec - remSec) / t.durationSec) * 100)) : 100;
         const copyTxt = t.copyIdx > 1 ? ` #${t.copyIdx}` : '';
+        const qCount = tl.items.length;
+        const nextQ = qCount ? tl.items[0] : null;
         html += `
           <div class="timer-card ${done ? 'done' : ''}" data-timer-id="${esc(t.id)}">
             <div class="timer-top">
               ${itemArtHtml(item, '', t.name)}
               <div class="timer-info">
                 <div class="timer-name" data-detail-cat="${esc(t.cat)}" data-detail-name="${esc(t.name)}" data-detail-uid="${esc(t.uid)}">${esc(t.name)}${copyTxt}</div>
-                <div class="timer-meta">
+                <div class="timer-meta" style="flex-wrap:wrap;">
                   <span class="lvl-badge up">Lv ${t.fromLvl} &rarr; ${t.toLvl}</span>
-                  <span class="lane-pill ${esc(t.lane)}">${esc(t.lane)}</span>
+                  <span class="lane-pill ${esc(t.lane)}">${esc(tl.label)}</span>
+                  ${t.helperAssigned ? `<span class="lvl-badge" style="color:var(--emerald);border-color:rgba(46,194,126,.3);" title="Builder's Apprentice or Lab Assistant assigned">Helper</span>` : ''}
+                  ${t.isExtra ? `<span class="lvl-badge" style="color:var(--amber);border-color:rgba(245,158,11,.3);" title="Extra / Goblin slot">Extra</span>` : ''}
                 </div>
               </div>
             </div>
             <div class="timer-clock-row">
               <div class="timer-clock ${done ? 'done' : ''}" data-clock-for="${esc(t.id)}">${fmtCountdown(remSec)}</div>
-              <div class="timer-eta">${done ? 'Finished!' : fmtClock(t.endsAt)}</div>
+              <div class="timer-eta">${done ? 'Finished!' : fmtDateTime(t.endsAt)}</div>
             </div>
             <div class="progress-track"><span data-bar-for="${esc(t.id)}" style="width:${pct.toFixed(1)}%"></span></div>
             <div class="timer-actions">
+              <button class="btn btn-gold btn-xs" data-open-slot-add="${esc(tl.slotKey)}" title="Add next upgrade(s) to ${esc(tl.label)} timeline">+ Add Plan${qCount ? ` (${qCount})` : ''}</button>
               <button class="btn btn-emerald btn-xs" data-act="complete" data-id="${esc(t.id)}">Complete</button>
               ${!done ? `<button class="btn btn-xs" data-act="boost1h" data-id="${esc(t.id)}" title="Subtract 1 hour">-1h</button>` : ''}
-              <button class="btn btn-ghost btn-xs" data-act="cancel" data-id="${esc(t.id)}" title="Return to Planner">Return</button>
+              <button class="btn btn-ghost btn-xs" data-act="cancel" data-id="${esc(t.id)}" title="Return to ${esc(tl.label)} Queue">Return</button>
             </div>
+            ${nextQ ? `
+              <div class="timer-queue-strip">
+                <span class="q-info" title="${esc(nextQ.name)} Lv ${nextQ.fromLvl} → ${nextQ.toLvl} · Done ${esc(fmtDateTime(nextQ.endAt))}">
+                  Next: <strong>${esc(nextQ.name)} ${nextQ.fromLvl}&rarr;${nextQ.toLvl}</strong> &middot; ${esc(fmtDateTime(nextQ.endAt))}${qCount > 1 ? ` (+${qCount - 1})` : ''}
+                </span>
+                <button class="q-link" data-jump-timeline="${esc(tl.slotKey)}">Timeline &rarr;</button>
+              </div>
+            ` : ''}
           </div>
         `;
       }
@@ -2312,8 +3001,8 @@
     if (!planItems.length) {
       planBox.innerHTML = `<div class="empty-state"><strong>Your upgrade plan is empty</strong>Add upcoming upgrades from the <em>Next Upgrades</em> tab or use Quick Recommendations.</div>`;
     } else {
-      const sim = simulatePlanSchedule(planItems.slice(0, 5));
-      planBox.innerHTML = sim.scheduled.map((p, i) => {
+      const sim = simulatePlanSchedule(planItems);
+      planBox.innerHTML = sim.scheduled.slice(0, 6).map((p, i) => {
         const item = getWikiItem(p.cat, p.name);
         return `
           <div class="row-item">
@@ -2321,8 +3010,9 @@
             ${itemArtHtml(item, 'sm', p.name)}
             <div class="row-main">
               <div class="row-title" data-detail-cat="${esc(p.cat)}" data-detail-name="${esc(p.name)}" data-detail-uid="${esc(p.uid)}">${esc(p.name)}${p.copyIdx > 1 ? ` #${p.copyIdx}` : ''} <span class="lvl-badge up">${p.fromLvl}&rarr;${p.toLvl}</span></div>
-              <div class="row-sub"><span>${fmtDur(p.dur)}</span><span>&middot;</span><span class="res-dot ${esc(p.res)}" style="width:7px;height:7px;"></span><span>${fmtNum(p.cost)}</span></div>
+              <div class="row-sub"><span>${esc(p.slotLabel)}</span><span>&middot;</span><span>${fmtDur(p.dur)}</span><span>&middot;</span><span>Done ${esc(fmtDateTime(p.endAt))}</span></div>
             </div>
+            <button class="btn btn-ghost btn-xs" data-edit-plan="${esc(p.id)}" title="Modify">Edit</button>
             <button class="btn btn-emerald btn-xs" data-start-plan-id="${esc(p.id)}">Start</button>
           </div>
         `;
@@ -2497,19 +3187,80 @@
   }
 
   let dragPlanId = null;
+  let focusTimelineSlot = null;
+
+  function renderGanttHtml(timelines) {
+    const now = Date.now();
+    const maxEnd = Math.max(now + 12 * 3600 * 1000, ...timelines.map(tl => tl.finishAt));
+    const span = Math.max(3600 * 1000, maxEnd - now);
+    const tickCount = 5;
+    let ticksHtml = '';
+    for (let i = 0; i <= tickCount; i++) {
+      const pct = (i / tickCount) * 100;
+      const t = now + (span * i) / tickCount;
+      const align = i === tickCount ? 'right:0;left:auto;transform:none;' : `left:${pct.toFixed(1)}%;`;
+      ticksHtml += `<span class="gantt-tick" style="${align}">${i === 0 ? 'Now' : esc(fmtAxisDate(t))}</span>`;
+    }
+
+    const rowsHtml = timelines.map(tl => {
+      let bars = '';
+      if (tl.timer) {
+        const end = Math.max(now, tl.timer.endsAt);
+        const w = Math.max(1.2, ((end - now) / span) * 100);
+        const tip = `${tl.timer.name} Lv ${tl.timer.fromLvl}→${tl.timer.toLvl} (Ongoing)\nEnds: ${fmtDateTime(tl.timer.endsAt)}`;
+        bars += `<div class="gantt-bar ongoing" style="left:0%;width:${Math.min(100, w).toFixed(2)}%;" title="${esc(tip)}" data-detail-cat="${esc(tl.timer.cat)}" data-detail-name="${esc(tl.timer.name)}" data-detail-uid="${esc(tl.timer.uid)}">${esc(tl.timer.name)} ${tl.timer.fromLvl}&rarr;${tl.timer.toLvl}</div>`;
+      }
+      for (const p of tl.items) {
+        const left = Math.max(0, ((p.startAt - now) / span) * 100);
+        const w = Math.max(1.2, ((p.endAt - p.startAt) / span) * 100);
+        const tip = `${p.name} Lv ${p.fromLvl}→${p.toLvl}\nStart: ${fmtDateTime(p.startAt)}\nDone: ${fmtDateTime(p.endAt)}\n${fmtDur(p.dur)} · ${fmtNum(p.effCost)} ${resLabel(p.res)}${p.note ? `\nNote: ${p.note}` : ''}`;
+        bars += `<div class="gantt-bar planned ${esc(tl.lane)}" style="left:${left.toFixed(2)}%;width:${Math.min(100 - left, w).toFixed(2)}%;" title="${esc(tip)}" data-edit-plan="${esc(p.id)}">${esc(p.name)} ${p.fromLvl}&rarr;${p.toLvl}</div>`;
+      }
+      const statusTxt = tl.timer ? `Ends ${fmtAxisDate(tl.finishAt)}` : tl.items.length ? `${tl.items.length} queued` : 'Idle';
+      return `
+        <div class="gantt-row">
+          <div class="gantt-label">${esc(tl.label)}<small>${esc(statusTxt)}</small></div>
+          <div class="gantt-track">${bars}</div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="gantt-wrap">
+        <div class="gantt-inner">
+          <div class="gantt-axis">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);">Slot / Timeline</div>
+            <div class="gantt-ticks">${ticksHtml}</div>
+          </div>
+          ${rowsHtml}
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text-2);">
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#2ec27e;display:inline-block;"></span>Ongoing upgrade</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#e8b339;display:inline-block;"></span>Planned builder (click to edit)</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#38bdf8;display:inline-block;"></span>Planned lab</span>
+            ${state.mode === 'home' ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#2dd4bf;display:inline-block;"></span>Planned pet</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderPlannerView() {
     const allPlan = state.plan.filter(p => p.base === state.mode);
     const laneFilter = state.filters.planLane || 'all';
+    const viewMode = state.filters.planView || 'timeline';
     document.getElementById('plan-lane-filter').value = laneFilter;
+    document.getElementById('plan-view-timeline').classList.toggle('active', viewMode === 'timeline');
+    document.getElementById('plan-view-gantt').classList.toggle('active', viewMode === 'gantt');
 
     const sim = simulatePlanSchedule(allPlan);
     document.getElementById('plan-queue-cnt').textContent = `${allPlan.length} item${allPlan.length === 1 ? '' : 's'}`;
 
+    const activeCount = state.timers.filter(t => t.base === state.mode).length;
     document.getElementById('plan-summary').innerHTML = `
       <div class="kpi">
         <div class="kpi-label"><span>Planned Builder Work</span></div>
         <div class="kpi-value gold">${fmtHours(sim.builderSec)}</div>
-        <div class="kpi-sub">${allPlan.length ? `Done ~${fmtClock(sim.builderEnd)}` : 'Add items to calculate'}</div>
+        <div class="kpi-sub">${allPlan.length || activeCount ? `Last builder: ${esc(fmtDateTime(sim.builderEnd))}` : 'Add items to calculate'}</div>
       </div>
       <div class="kpi">
         <div class="kpi-label"><span>Planned Lab + Pet</span></div>
@@ -2517,9 +3268,9 @@
         <div class="kpi-sub">Lab ${fmtDur(sim.labSec)}${state.mode === 'home' ? ` &middot; Pet ${fmtDur(sim.petSec)}` : ''}</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label"><span>Estimated Finish</span></div>
-        <div class="kpi-value emerald" style="font-size:22px;">${allPlan.length ? fmtClock(sim.overallEnd) : '—'}</div>
-        <div class="kpi-sub">Parallel across ${getBuilderCap(state.mode)} builders + Lab</div>
+        <div class="kpi-label"><span>All Queues Finish</span></div>
+        <div class="kpi-value emerald" style="font-size:20px;">${allPlan.length || activeCount ? esc(fmtDateTime(sim.overallEnd)) : '—'}</div>
+        <div class="kpi-sub">Across ${getBuilderCap(state.mode)} builders + Lab${state.mode === 'home' ? ' + Pet' : ''}</div>
       </div>
       <div class="kpi">
         <div class="kpi-label"><span>Plan Resources</span></div>
@@ -2531,50 +3282,141 @@
       </div>
     `;
 
-    const shown = sim.scheduled.filter(p => laneFilter === 'all' || p.queueLane === laneFilter);
-    const listEl = document.getElementById('plan-list');
-    if (!shown.length) {
-      listEl.innerHTML = `<div class="empty-state"><strong>No upgrades planned</strong>Click <em>+ Plan</em> on items in Next Upgrades, or try <em>Auto: Quickest</em> / <em>Auto: Offense</em> above.</div>`;
+    const shownTimelines = sim.timelines.filter(tl => laneFilter === 'all' || tl.lane === laneFilter);
+    const wrapEl = document.getElementById('plan-timeline-wrap');
+
+    if (viewMode === 'gantt') {
+      wrapEl.innerHTML = renderGanttHtml(shownTimelines);
       return;
     }
 
-    listEl.innerHTML = shown.map((p, idx) => {
-      const item = getWikiItem(p.cat, p.name);
-      const laneTag = p.queueLane === 'builder' ? `Builder #${p.slotNum}` : p.queueLane === 'lab' ? 'Lab' : 'Pet House';
+    const now = Date.now();
+    wrapEl.innerHTML = `<div class="tl-lanes">` + shownTimelines.map(tl => {
+      const t = tl.timer;
+      const statusCls = t ? 'busy' : (tl.items.length ? 'queued' : 'idle');
+      const statusTxt = t ? 'Busy' : (tl.items.length ? `${tl.items.length} Queued` : 'Idle');
+      const metaLine = (t || tl.items.length)
+        ? `<span>Queue finishes: <strong style="color:var(--text);">${esc(fmtDateTime(tl.finishAt))}</strong></span>${tl.queuedSec ? `<span>&middot; +${fmtHours(tl.queuedSec)} planned</span>` : ''}`
+        : `<span>Available right now</span>`;
+      const isFocused = focusTimelineSlot === tl.slotKey;
+
+      let nodesHtml = '';
+      if (t) {
+        const item = getWikiItem(t.cat, t.name);
+        const remSec = Math.max(0, (t.endsAt - now) / 1000);
+        const done = remSec <= 0;
+        const pct = t.durationSec > 0 ? Math.min(100, Math.max(0, ((t.durationSec - remSec) / t.durationSec) * 100)) : 100;
+        nodesHtml += `
+          <div class="tl-node ongoing ${done ? 'done' : ''}">
+            <span class="tl-dot" aria-hidden="true"></span>
+            <div class="tl-card">
+              <div class="tl-card-top">
+                ${itemArtHtml(item, 'sm', t.name)}
+                <div class="tl-card-main">
+                  <div class="tl-card-title" data-detail-cat="${esc(t.cat)}" data-detail-name="${esc(t.name)}" data-detail-uid="${esc(t.uid)}">
+                    ${esc(t.name)}${t.copyIdx > 1 ? ` #${t.copyIdx}` : ''}
+                    <span class="lvl-badge up">Lv ${t.fromLvl} &rarr; ${t.toLvl}</span>
+                    <span class="tl-status-pill busy">${done ? 'Ready' : 'Ongoing'}</span>
+                  </div>
+                  <div class="tl-dates">
+                    <span>Ends: <span class="finish">${esc(fmtDateTime(t.endsAt))}</span></span>
+                    <span>&middot;</span>
+                    <span class="mono" data-clock-for="${esc(t.id)}" style="color:${done ? 'var(--emerald)' : 'var(--text)'};font-weight:600;">${fmtCountdown(remSec)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="progress-track" style="margin-top:8px;"><span data-bar-for="${esc(t.id)}" style="width:${pct.toFixed(1)}%"></span></div>
+              <div class="tl-card-foot">
+                <span class="tl-cost-line"><span class="res-dot ${esc(t.res)}" style="width:7px;height:7px;"></span><span>${fmtNum(t.cost)}</span></span>
+                <div class="tl-card-btns">
+                  <button class="btn btn-emerald btn-xs" data-act="complete" data-id="${esc(t.id)}">Complete</button>
+                  ${!done ? `<button class="btn btn-xs" data-act="boost1h" data-id="${esc(t.id)}">-1h</button>` : ''}
+                  <button class="btn btn-ghost btn-xs" data-act="cancel" data-id="${esc(t.id)}" title="Return to queue">Return</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        nodesHtml += `
+          <div class="tl-node idle">
+            <span class="tl-dot" aria-hidden="true"></span>
+            <div class="tl-empty-slot">
+              <span>No ongoing upgrade on ${esc(tl.label)}.</span>
+              ${tl.items.length ? `<button class="btn btn-emerald btn-xs" data-start-slot="${esc(tl.slotKey)}">Start Next</button>` : `<button class="btn btn-gold btn-xs" data-open-slot-add="${esc(tl.slotKey)}">+ Add Plan</button>`}
+            </div>
+          </div>
+        `;
+      }
+
+      for (let idx = 0; idx < tl.items.length; idx++) {
+        const p = tl.items[idx];
+        const item = getWikiItem(p.cat, p.name);
+        const isCustomDur = p.customSec != null;
+        nodesHtml += `
+          <div class="tl-node planned">
+            <span class="tl-dot" aria-hidden="true"></span>
+            <div class="tl-card" draggable="true" data-plan-drag="${esc(p.id)}" data-plan-slot="${esc(tl.slotKey)}">
+              <div class="tl-card-top">
+                <div class="drag-handle" title="Drag to reorder or move to another builder">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>
+                </div>
+                ${itemArtHtml(item, 'sm', p.name)}
+                <div class="tl-card-main">
+                  <div class="tl-card-title" data-detail-cat="${esc(p.cat)}" data-detail-name="${esc(p.name)}" data-detail-uid="${esc(p.uid)}">
+                    <span class="plan-idx" style="min-width:auto;color:var(--gold);">#${idx + 1}</span>
+                    ${esc(p.name)}${p.copyIdx > 1 ? ` #${p.copyIdx}` : ''}
+                    <span class="lvl-badge up">Lv ${p.fromLvl} &rarr; ${p.toLvl}</span>
+                  </div>
+                  <div class="tl-dates">
+                    <span>${esc(fmtDateTime(p.startAt))}</span>
+                    <span class="arrow">&rarr;</span>
+                    <span class="finish">${esc(fmtDateTime(p.endAt))}</span>
+                  </div>
+                  ${p.note ? `<div class="tl-note" title="${esc(p.note)}">${esc(p.note)}</div>` : ''}
+                </div>
+              </div>
+              <div class="tl-card-foot">
+                <div class="tl-cost-line">
+                  <span class="dur">${p.isWall ? 'Instant' : fmtDur(p.dur)}${isCustomDur ? ' *' : ''}</span>
+                  <span>&middot;</span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;"><span class="res-dot ${esc(p.res)}" style="width:7px;height:7px;"></span>${fmtNum(p.effCost)}</span>
+                </div>
+                <div class="tl-card-btns">
+                  <button class="btn btn-ghost btn-xs" data-plan-move="up" data-id="${esc(p.id)}" title="Move Up" ${idx === 0 ? 'disabled' : ''}>&uarr;</button>
+                  <button class="btn btn-ghost btn-xs" data-plan-move="down" data-id="${esc(p.id)}" title="Move Down" ${idx === tl.items.length - 1 ? 'disabled' : ''}>&darr;</button>
+                  <button class="btn btn-xs" data-edit-plan="${esc(p.id)}" title="Edit slot, duration, cost, or note">Edit</button>
+                  <button class="btn btn-emerald btn-xs" data-start-plan-id="${esc(p.id)}">Start</button>
+                  <button class="btn btn-ghost btn-xs" data-plan-rm="${esc(p.id)}" title="Delete from plan" style="color:var(--danger);">&times;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       return `
-        <div class="row-item" draggable="true" data-plan-drag="${esc(p.id)}">
-          <div class="drag-handle" title="Drag to reorder">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>
-          </div>
-          <span class="plan-idx">#${idx + 1}</span>
-          ${itemArtHtml(item, 'sm', p.name)}
-          <div class="row-main">
-            <div class="row-title" data-detail-cat="${esc(p.cat)}" data-detail-name="${esc(p.name)}" data-detail-uid="${esc(p.uid)}">
-              ${esc(p.name)}${p.copyIdx > 1 ? ` #${p.copyIdx}` : ''}
-              <span class="lvl-badge up">Lv ${p.fromLvl} &rarr; ${p.toLvl}</span>
-              <span class="lane-pill ${esc(p.lane)}">${esc(laneTag)}</span>
+        <div class="tl-lane" data-lane-drop="${esc(tl.slotKey)}" data-lane-type="${esc(tl.lane)}" style="${isFocused ? 'border-color:var(--gold);box-shadow:0 0 0 1px rgba(232,179,57,0.35);' : ''}">
+          <div class="tl-lane-head">
+            <div class="tl-lane-title-wrap">
+              <div class="tl-lane-title">
+                <span>${esc(tl.label)}</span>
+                <span class="tl-status-pill ${statusCls}">${esc(statusTxt)}</span>
+              </div>
+              <div class="tl-lane-meta">${metaLine}</div>
             </div>
-            <div class="row-sub">
-              <span>Start: ${fmtClock(p.startAt)}</span>
-              <span>&rarr;</span>
-              <span>Done: ${fmtClock(p.endAt)}</span>
+            <div class="tl-lane-actions">
+              <button class="btn btn-gold btn-xs" data-open-slot-add="${esc(tl.slotKey)}">+ Add Plan</button>
+              ${tl.items.length ? `<button class="btn btn-danger btn-xs" data-clear-slot="${esc(tl.slotKey)}" title="Clear this slot's queue">Clear</button>` : ''}
             </div>
           </div>
-          <div class="row-right">
-            <div class="row-cost">
-              <div class="time">${p.isWall ? 'Instant' : fmtDur(p.dur)}</div>
-              <div class="amt"><span class="res-dot ${esc(p.res)}" style="width:7px;height:7px;"></span><span>${fmtNum(p.cost)}</span></div>
-            </div>
-            <div class="row-btns">
-              <button class="btn btn-ghost btn-xs" data-plan-move="up" data-id="${esc(p.id)}" title="Move Up">&uarr;</button>
-              <button class="btn btn-ghost btn-xs" data-plan-move="down" data-id="${esc(p.id)}" title="Move Down">&darr;</button>
-              <button class="btn btn-emerald btn-xs" data-start-plan-id="${esc(p.id)}">Start Timer</button>
-              <button class="btn btn-ghost btn-xs" data-plan-rm="${esc(p.id)}" title="Remove" style="color:var(--danger);">&times;</button>
-            </div>
+          <div class="tl-track">
+            ${nodesHtml}
           </div>
         </div>
       `;
-    }).join('');
+    }).join('') + `</div>`;
+    focusTimelineSlot = null;
   }
 
   function renderWikiView() {
@@ -3116,15 +3958,41 @@
   // Planner buttons
   document.getElementById('btn-plan-start-next').addEventListener('click', () => startNextPlanned(state.filters.planLane));
   document.getElementById('plan-lane-filter').addEventListener('change', e => { state.filters.planLane = e.target.value; saveState(); renderPlannerView(); });
+  document.getElementById('plan-view-timeline').addEventListener('click', () => { state.filters.planView = 'timeline'; saveState(); renderPlannerView(); });
+  document.getElementById('plan-view-gantt').addEventListener('click', () => { state.filters.planView = 'gantt'; saveState(); renderPlannerView(); });
   document.getElementById('btn-auto-spt').addEventListener('click', () => autoPopulatePlan('spt'));
   document.getElementById('btn-auto-lpt').addEventListener('click', () => autoPopulatePlan('lpt'));
   document.getElementById('btn-auto-offense').addEventListener('click', () => autoPopulatePlan('offense'));
   document.getElementById('btn-plan-clear').addEventListener('click', () => {
     if (!state.plan.some(p => p.base === state.mode)) return;
-    if (!confirm('Clear all planned upgrades for this village?')) return;
+    if (!confirm('Clear ALL planned upgrades across every builder/slot for this village?')) return;
     state.plan = state.plan.filter(p => p.base !== state.mode);
     saveState(); renderAll();
-    toast('Planner cleared', 'gold');
+    toast('All planned upgrades cleared', 'gold');
+  });
+
+  // Add-to-Slot modal controls
+  document.getElementById('slot-add-search').addEventListener('input', renderSlotAddModal);
+  document.getElementById('slot-add-cat').addEventListener('change', renderSlotAddModal);
+  document.getElementById('slot-add-sort').addEventListener('change', renderSlotAddModal);
+  document.getElementById('btn-slot-add-open-timeline').addEventListener('click', () => {
+    focusTimelineSlot = activeSlotAddKey;
+    closeOverlay('modal-slot-add');
+    state.tab = 'planner';
+    state.filters.planView = 'timeline';
+    state.filters.planLane = 'all';
+    saveState(); renderAll();
+  });
+
+  // Edit-Plan modal controls
+  document.getElementById('btn-plan-edit-save').addEventListener('click', saveEditPlanModal);
+  document.getElementById('btn-plan-edit-delete').addEventListener('click', () => {
+    if (!editingPlanId) return;
+    state.plan = state.plan.filter(p => p.id !== editingPlanId);
+    editingPlanId = null;
+    saveState(); renderAll();
+    closeOverlay('modal-plan-edit');
+    toast('Removed item from plan', 'gold');
   });
 
   // Wiki controls
@@ -3150,6 +4018,35 @@
 
     const wikiCatBtn = e.target.closest('[data-wiki-cat]');
     if (wikiCatBtn) { state.filters.wikiCat = wikiCatBtn.dataset.wikiCat; saveState(); renderWikiView(); return; }
+
+    const openSlotBtn = e.target.closest('[data-open-slot-add]');
+    if (openSlotBtn) { openSlotAddModal(openSlotBtn.dataset.openSlotAdd); return; }
+
+    const slotAddBtn = e.target.closest('[data-slot-add-payload]');
+    if (slotAddBtn) {
+      const obj = JSON.parse(decodeURIComponent(slotAddBtn.dataset.slotAddPayload));
+      addToPlan(obj, activeSlotAddKey);
+      return;
+    }
+
+    const jumpTlBtn = e.target.closest('[data-jump-timeline]');
+    if (jumpTlBtn) {
+      focusTimelineSlot = jumpTlBtn.dataset.jumpTimeline;
+      state.tab = 'planner';
+      state.filters.planView = 'timeline';
+      state.filters.planLane = 'all';
+      saveState(); renderAll();
+      return;
+    }
+
+    const clearSlotBtn = e.target.closest('[data-clear-slot]');
+    if (clearSlotBtn) { clearSlotQueue(clearSlotBtn.dataset.clearSlot); return; }
+
+    const startSlotBtn = e.target.closest('[data-start-slot]');
+    if (startSlotBtn) { startNextPlanned('all', startSlotBtn.dataset.startSlot); return; }
+
+    const editPlanBtn = e.target.closest('[data-edit-plan]');
+    if (editPlanBtn) { openEditPlanModal(editPlanBtn.dataset.editPlan); return; }
 
     const actBtn = e.target.closest('[data-act]');
     if (actBtn) {
@@ -3177,7 +4074,7 @@
     const startPlanBtn = e.target.closest('[data-start-plan-id]');
     if (startPlanBtn) {
       const p = state.plan.find(x => x.id === startPlanBtn.dataset.startPlanId);
-      if (p) startUpgrade(p);
+      if (p) startUpgrade(p, p.slotKey);
       return;
     }
 
@@ -3193,6 +4090,7 @@
     if (rmBtn) {
       state.plan = state.plan.filter(p => p.id !== rmBtn.dataset.planRm);
       saveState(); renderAll();
+      toast('Removed item from plan', 'gold');
       return;
     }
 
@@ -3200,17 +4098,18 @@
     if (moveBtn) {
       const dir = moveBtn.dataset.planMove;
       const id = moveBtn.dataset.id;
-      const laneFilter = state.filters.planLane || 'all';
-      const visible = state.plan
+      const targetItem = state.plan.find(p => p.id === id);
+      if (!targetItem) return;
+      const sameSlot = state.plan
         .map((p, gi) => ({ p, gi }))
-        .filter(x => x.p.base === state.mode && (laneFilter === 'all' || getLaneForCat(x.p.cat) === laneFilter));
-      const pos = visible.findIndex(x => x.p.id === id);
+        .filter(x => x.p.base === state.mode && x.p.slotKey === targetItem.slotKey);
+      const pos = sameSlot.findIndex(x => x.p.id === id);
       if (pos === -1) return;
       const swapPos = dir === 'up' ? pos - 1 : pos + 1;
-      if (swapPos < 0 || swapPos >= visible.length) return;
-      const giA = visible[pos].gi, giB = visible[swapPos].gi;
+      if (swapPos < 0 || swapPos >= sameSlot.length) return;
+      const giA = sameSlot[pos].gi, giB = sameSlot[swapPos].gi;
       [state.plan[giA], state.plan[giB]] = [state.plan[giB], state.plan[giA]];
-      saveState(); renderPlannerView();
+      saveState(); renderAll();
       return;
     }
 
@@ -3224,7 +4123,7 @@
     }
   });
 
-  // Planner drag-and-drop reordering
+  // Planner drag-and-drop (reorder within slot OR move across compatible builder slots!)
   document.addEventListener('dragstart', e => {
     const row = e.target.closest('[data-plan-drag]');
     if (!row) return;
@@ -3235,31 +4134,47 @@
   document.addEventListener('dragend', e => {
     const row = e.target.closest('[data-plan-drag]');
     if (row) row.classList.remove('dragging');
-    document.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over'));
+    document.querySelectorAll('.drag-over, .drag-target').forEach(x => x.classList.remove('drag-over', 'drag-target'));
     dragPlanId = null;
   });
   document.addEventListener('dragover', e => {
     if (!dragPlanId) return;
-    const row = e.target.closest('[data-plan-drag]');
-    if (!row || row.dataset.planDrag === dragPlanId) return;
+    const dragged = state.plan.find(p => p.id === dragPlanId);
+    if (!dragged) return;
+    const dragLane = getLaneForCatBase(dragged.cat, dragged.base);
+    const laneEl = e.target.closest('[data-lane-drop]');
+    if (!laneEl || laneEl.dataset.laneType !== dragLane) return;
     e.preventDefault();
-    document.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over'));
-    row.classList.add('drag-over');
+    document.querySelectorAll('.drag-over, .drag-target').forEach(x => x.classList.remove('drag-over', 'drag-target'));
+    laneEl.classList.add('drag-target');
+    const row = e.target.closest('[data-plan-drag]');
+    if (row && row.dataset.planDrag !== dragPlanId) row.classList.add('drag-over');
   });
   document.addEventListener('drop', e => {
     if (!dragPlanId) return;
-    const row = e.target.closest('[data-plan-drag]');
-    if (!row) return;
+    const draggedIdx = state.plan.findIndex(p => p.id === dragPlanId);
+    if (draggedIdx < 0) return;
+    const dragged = state.plan[draggedIdx];
+    const dragLane = getLaneForCatBase(dragged.cat, dragged.base);
+    const laneEl = e.target.closest('[data-lane-drop]');
+    if (!laneEl || laneEl.dataset.laneType !== dragLane) return;
     e.preventDefault();
-    const targetId = row.dataset.planDrag;
-    const fromIdx = state.plan.findIndex(p => p.id === dragPlanId);
-    const toIdx = state.plan.findIndex(p => p.id === targetId);
-    if (fromIdx >= 0 && toIdx >= 0 && fromIdx !== toIdx) {
-      const [moved] = state.plan.splice(fromIdx, 1);
-      state.plan.splice(toIdx, 0, moved);
-      saveState();
-      renderPlannerView();
+    const targetSlotKey = laneEl.dataset.laneDrop;
+    const row = e.target.closest('[data-plan-drag]');
+
+    dragged.slotKey = targetSlotKey;
+    if (row && row.dataset.planDrag !== dragPlanId) {
+      const targetId = row.dataset.planDrag;
+      const [moved] = state.plan.splice(draggedIdx, 1);
+      const toIdx = state.plan.findIndex(p => p.id === targetId);
+      state.plan.splice(toIdx >= 0 ? toIdx : state.plan.length, 0, moved);
+    } else {
+      const [moved] = state.plan.splice(draggedIdx, 1);
+      state.plan.push(moved);
     }
+    saveState();
+    renderAll();
+    toast(`Moved ${dragged.name} to ${slotLabel(targetSlotKey, dragged.base)}`, 'gold');
   });
 
   // Escape key closes overlays
