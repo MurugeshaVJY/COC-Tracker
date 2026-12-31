@@ -2,9 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c1015">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="COC Tracker">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>COC Tracker — Clash of Clans Upgrade Planner &amp; Timers</title>
-<meta name="description" content="Free, local-first Clash of Clans village tracker and upgrade planner powered by goblinsfarm.com game data. Import your in-game JSON export, track builder hours, plan upgrades, and run live timers.">
+<meta name="description" content="Free, installable Clash of Clans village tracker and upgrade planner powered by goblinsfarm.com game data. Import your in-game JSON export, track builder hours, plan upgrades, and run live timers.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23171d27' stroke='%23e8b339' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L4 5v6c0 5.5 3.4 10 8 11 4.6-1 8-5.5 8-11V5l-8-3z'/%3E%3Cpath d='M9.5 12l2 2 3.5-4' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -951,6 +958,125 @@
     .tl-lanes { grid-template-columns: 1fr; }
     .form-grid { grid-template-columns: 1fr; }
   }
+  /* Native-feeling app polish */
+  html, body {
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Install App banner (shown only when Chrome offers install or user hasn't dismissed on mobile) */
+  .install-strip {
+    display: none;
+    align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(90deg, rgba(232,179,57,0.12), rgba(23,29,39,0.95));
+    border: 1px solid rgba(232,179,57,0.3);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 12.5px; color: var(--text-2);
+  }
+  .install-strip.show { display: flex; flex-wrap: wrap; }
+  .install-strip strong { color: var(--text); }
+
+  /* Mobile Bottom Navigation Bar */
+  .bottom-nav {
+    display: none;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    background: rgba(12, 16, 21, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    padding: 6px 6px max(8px, env(safe-area-inset-bottom));
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+  .bnav-btn {
+    position: relative;
+    border: 0; background: transparent; color: var(--text-3);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 6px 4px; border-radius: 10px;
+    font-size: 10.5px; font-weight: 600;
+    cursor: pointer; min-height: 48px;
+    transition: color 0.14s, background 0.14s;
+  }
+  .bnav-btn.active { color: var(--gold); background: rgba(232,179,57,0.08); }
+  .bnav-btn .bnav-badge {
+    position: absolute; top: 3px; right: calc(50% - 22px);
+    min-width: 16px; height: 16px; padding: 0 4px;
+    border-radius: 999px;
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 9.5px; font-weight: 700; line-height: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .bnav-btn.active .bnav-badge { background: var(--gold); color: #161205; border-color: transparent; }
+
+  .notif-note {
+    margin-top: 8px; padding: 10px 12px; border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 11.5px; color: var(--text-2); line-height: 1.45;
+  }
+  .notif-note strong { color: var(--text); }
+
+  @media (max-width: 768px) {
+    .nav-bar { display: none; }
+    .bottom-nav { display: grid; }
+    .topbar-inner {
+      padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+      gap: 8px;
+    }
+    .brand { flex: 1 1 auto; }
+    .brand-title { font-size: 19px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .header-actions #btn-open-import { padding: 7px 10px; font-size: 12px; min-height: 36px; }
+    .topbar-inner .seg { order: 3; flex: 1 1 auto; display: flex; }
+    .topbar-inner .seg button { flex: 1; padding: 6px 8px; font-size: 11.5px; }
+    .meta-chips { order: 4; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; padding-bottom: 1px; }
+    .meta-chips::-webkit-scrollbar { display: none; }
+
+    main {
+      padding: 12px 12px calc(86px + env(safe-area-inset-bottom));
+    }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .kpi { padding: 11px 12px; }
+    .kpi-value { font-size: 23px; }
+    .kpi-grid .kpi:last-child { grid-column: 1 / -1; }
+    .timers-grid { grid-template-columns: 1fr; }
+    .panel { padding: 13px; }
+    .res-strip { padding: 10px 12px; }
+    .btn-sm { min-height: 34px; padding: 6px 10px; }
+    .btn-xs { min-height: 32px; padding: 5px 9px; font-size: 11.5px; }
+    .timer-actions { gap: 6px; }
+    .timer-actions .btn-xs { flex: 0 1 auto; }
+    .tl-card-foot { gap: 8px; }
+    .tl-card-btns { width: 100%; justify-content: flex-start; }
+    .picker-list { max-height: 52vh; }
+
+    /* Prevent Android Chrome auto-zoom when tapping form controls */
+    input[type="text"], input[type="search"], input[type="number"], select, textarea {
+      font-size: 16px !important;
+    }
+
+    /* Bottom-sheet modals on phones */
+    .overlay:not(.drawer-mode) {
+      align-items: flex-end; padding: 0;
+    }
+    .modal {
+      max-width: 100%; max-height: 92vh;
+      border-radius: 16px 16px 0 0;
+      border-bottom: 0;
+      animation: sheetUp 0.2s ease;
+    }
+    .modal-foot { padding: 12px 16px max(14px, env(safe-area-inset-bottom)); }
+    .drawer { max-width: 100%; border-left: 0; }
+    @keyframes sheetUp { from { transform: translateY(32px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+
+    .toast-wrap {
+      left: 12px; right: 12px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+    .toast { max-width: none; width: 100%; }
+  }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 </style>
 </head>
@@ -990,10 +1116,10 @@
       </button>
     </div>
 
-    <div style="display:flex;align-items:center;gap:8px;">
+    <div class="header-actions">
       <button id="btn-open-import" class="btn btn-gold">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Import JSON
+        Import
       </button>
       <button id="btn-open-settings" class="btn btn-icon" aria-label="Settings" title="Settings &amp; Backup">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1009,6 +1135,15 @@
 </header>
 
 <main>
+  <!-- PWA Install Banner (auto-shown when browser supports installing) -->
+  <div id="install-strip" class="install-strip">
+    <div><strong>Install COC Tracker as an app</strong> &middot; Fast offline access &amp; full-screen mobile layout on Android.</div>
+    <div style="display:flex;gap:6px;">
+      <button id="btn-install-banner" class="btn btn-gold btn-sm">Install App</button>
+      <button id="btn-install-dismiss" class="btn btn-ghost btn-sm">Later</button>
+    </div>
+  </div>
+
   <!-- Welcome Banner (hidden once village imported) -->
   <section id="welcome-banner" class="welcome-banner">
     <div>
@@ -1032,7 +1167,8 @@
           <div class="sec-head">
             <h2 class="sec-title">Active Timers <span class="count-tag" id="active-timers-badge">0 running</span></h2>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button id="btn-potion-builder" class="btn btn-sm" title="Subtract 9 hours (1h Builder Potion at 10x speed) from all active builder timers">Builder Potion (-9h)</button>
+              <button id="btn-export-ics-all" class="btn btn-sm" title="Download Calendar alarms (.ics) for all active timers so your phone rings even when Chrome is closed">Alarms (.ics)</button>
+              <button id="btn-potion-builder" class="btn btn-sm" title="Subtract 9 hours (1h Builder Potion at 10x speed) from all active builder timers">Potion (-9h)</button>
               <button id="btn-start-next-overview" class="btn btn-emerald btn-sm">Start Next Planned</button>
             </div>
           </div>
@@ -1246,10 +1382,25 @@
       </div>
       <div class="setting-row">
         <div class="setting-label">
-          <strong>Browser Completion Notifications</strong>
-          <span>Sends a local alert while this tab is open when a timer finishes.</span>
+          <strong>Install as Android App</strong>
+          <span>Adds COC Tracker to your home screen for full-screen &amp; offline use.</span>
         </div>
-        <button id="btn-toggle-notif" class="btn btn-sm">Enable Alerts</button>
+        <button id="btn-install-settings" class="btn btn-gold btn-sm">Install App</button>
+      </div>
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div class="setting-label">
+            <strong>Completion Notifications</strong>
+            <span>Uses Android Service Worker alerts when open or briefly backgrounded.</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-test-notif" class="btn btn-sm">Test</button>
+            <button id="btn-toggle-notif" class="btn btn-sm">Enable Alerts</button>
+          </div>
+        </div>
+        <div class="notif-note">
+          <strong>Note for closed Chrome / app:</strong> Static GitHub Pages sites cannot wake up to send scheduled local notifications after Android closes Chrome. For guaranteed alarms even when the app is closed or offline, use <strong>Alarm (.ics)</strong> on any timer (or <strong>Alarms (.ics)</strong> for all timers) to add a real Calendar reminder on your phone.
+        </div>
       </div>
       <div class="setting-row">
         <div class="setting-label">
@@ -1370,6 +1521,30 @@
     </div>
   </div>
 </div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <button class="bnav-btn active" data-tab="overview">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+    <span>Timers</span>
+    <span class="bnav-badge" id="bnav-cnt-timers">0</span>
+  </button>
+  <button class="bnav-btn" data-tab="upgrades">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/><line x1="12" y1="20" x2="12" y2="9"/></svg>
+    <span>Upgrades</span>
+    <span class="bnav-badge" id="bnav-cnt-upgrades">0</span>
+  </button>
+  <button class="bnav-btn" data-tab="planner">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Planner</span>
+    <span class="bnav-badge" id="bnav-cnt-plan">0</span>
+  </button>
+  <button class="bnav-btn" data-tab="wiki">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    <span>Wiki</span>
+    <span class="bnav-badge" id="bnav-cnt-wiki">0</span>
+  </button>
+</nav>
 
 <!-- TOASTS -->
 <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
@@ -1557,16 +1732,20 @@
     const days = Math.floor(diff / 86400);
     return `${days}d ago`;
   }
+  function fmtTime12(tsMs) {
+    const d = new Date(tsMs);
+    return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\bam\b/i, 'AM').replace(/\bpm\b/i, 'PM');
+  }
   function fmtClock(tsMs) {
     const d = new Date(tsMs);
     const now = new Date();
     const sameDay = d.toDateString() === now.toDateString();
     const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toDateString() === d.toDateString();
-    const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const timeStr = fmtTime12(tsMs);
     if (sameDay) return `Today ${timeStr}`;
     if (tomorrow) return `Tomorrow ${timeStr}`;
-    const dateStr = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-    return `${dateStr} ${timeStr}`;
+    const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    return `${dateStr} · ${timeStr}`;
   }
   function fmtDateTime(tsMs) {
     const d = new Date(tsMs);
@@ -1575,13 +1754,14 @@
     const dateOpts = sameYear
       ? { weekday: 'short', month: 'short', day: 'numeric' }
       : { month: 'short', day: 'numeric', year: 'numeric' };
-    const dateStr = d.toLocaleDateString([], dateOpts);
-    const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const dateStr = d.toLocaleDateString('en-US', dateOpts);
+    const timeStr = fmtTime12(tsMs);
     return `${dateStr} · ${timeStr}`;
   }
   function fmtAxisDate(tsMs) {
     const d = new Date(tsMs);
-    return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString([], { hour: 'numeric', hour12: true }).replace(' ', '').toLowerCase();
+    const hr = d.toLocaleTimeString('en-US', { hour: 'numeric', hour12: true }).replace(/\bam\b/i, 'AM').replace(/\bpm\b/i, 'PM');
+    return `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} ${hr}`;
   }
 
   function applyPass(val) {
@@ -2801,7 +2981,7 @@
     if (state.lastImportAt) {
       impLbl.textContent = fmtRel(state.lastImportAt);
       impDot.className = 'dot';
-      document.getElementById('chip-import-time').title = `Last village import: ${new Date(state.lastImportAt).toLocaleString()} (${state.lastImportSource || ''})`;
+      document.getElementById('chip-import-time').title = `Last village import: ${fmtDateTime(state.lastImportAt)} (${state.lastImportSource || ''})`;
     } else {
       impLbl.textContent = 'Never';
       impDot.className = 'dot idle';
@@ -2811,14 +2991,14 @@
     document.getElementById('wiki-sync-build').textContent = GF.build || '19.32.5';
     document.getElementById('wiki-sync-updated').textContent = GF.updated || '';
     document.getElementById('wiki-sync-last').textContent = state.wikiSyncedAt
-      ? `${new Date(state.wikiSyncedAt).toLocaleString()} (${fmtRel(state.wikiSyncedAt)})`
+      ? `${fmtDateTime(state.wikiSyncedAt)} (${fmtRel(state.wikiSyncedAt)})`
       : 'Embedded snapshot';
 
     const welcome = document.getElementById('welcome-banner');
     welcome.style.display = (state.village.home || state.village.bb) ? 'none' : 'flex';
 
-    // Tab active state
-    document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === state.tab));
+    // Tab active state (desktop + mobile bottom nav)
+    document.querySelectorAll('.nav-tab, .bnav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === state.tab));
     document.querySelectorAll('.view').forEach(sec => sec.classList.toggle('active', sec.id === `view-${state.tab}`));
   }
 
@@ -2833,13 +3013,22 @@
     const freeBuilders = Math.max(0, bCap - activeBuilders.length);
     const nextFreeMs = activeBuilders.length ? Math.min(...activeBuilders.map(t => t.endsAt)) : null;
 
-    document.getElementById('tab-cnt-timers').textContent = activeTimers.length;
-    document.getElementById('tab-cnt-upgrades').textContent = upg.nextList.length;
-    document.getElementById('tab-cnt-plan').textContent = state.plan.filter(p => p.base === state.mode).length;
+    const planCount = state.plan.filter(p => p.base === state.mode).length;
     const wikiCount = Object.entries(GF.items || {})
       .filter(([cat]) => CAT_META[cat] && CAT_META[cat].base === state.mode)
       .reduce((a, [, arr]) => a + arr.length, 0);
+    document.getElementById('tab-cnt-timers').textContent = activeTimers.length;
+    document.getElementById('tab-cnt-upgrades').textContent = upg.nextList.length;
+    document.getElementById('tab-cnt-plan').textContent = planCount;
     document.getElementById('tab-cnt-wiki').textContent = wikiCount;
+    const bT = document.getElementById('bnav-cnt-timers');
+    const bU = document.getElementById('bnav-cnt-upgrades');
+    const bP = document.getElementById('bnav-cnt-plan');
+    const bW = document.getElementById('bnav-cnt-wiki');
+    if (bT) bT.textContent = activeTimers.length;
+    if (bU) bU.textContent = upg.nextList.length;
+    if (bP) bP.textContent = planCount;
+    if (bW) bW.textContent = wikiCount;
 
     const kpiGrid = document.getElementById('kpi-grid');
     const scopeLbl = isNext ? 'Next Level' : `${state.mode === 'bb' ? 'BH' : 'TH'}${curHallLevel()} Max`;
@@ -2947,6 +3136,7 @@
               <button class="btn btn-gold btn-xs" data-open-slot-add="${esc(tl.slotKey)}" title="Add next upgrade(s) to ${esc(tl.label)} timeline">+ Add Plan${qCount ? ` (${qCount})` : ''}</button>
               <button class="btn btn-emerald btn-xs" data-act="complete" data-id="${esc(t.id)}">Complete</button>
               ${!done ? `<button class="btn btn-xs" data-act="boost1h" data-id="${esc(t.id)}" title="Subtract 1 hour">-1h</button>` : ''}
+              ${!done ? `<button class="btn btn-xs" data-act="ics" data-id="${esc(t.id)}" title="Add Calendar alarm (.ics) — rings even when Chrome is closed">Alarm</button>` : ''}
               <button class="btn btn-ghost btn-xs" data-act="cancel" data-id="${esc(t.id)}" title="Return to ${esc(tl.label)} Queue">Return</button>
             </div>
             ${nextQ ? `
@@ -2965,6 +3155,90 @@
     container.innerHTML = html;
   }
 
+  let swRegistration = null;
+  async function sendLocalNotification(title, body, tag = 'coc-timer') {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    const opts = {
+      body,
+      tag,
+      renotify: true,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      vibrate: [200, 100, 200],
+      data: { url: './' },
+    };
+    try {
+      // Android Chrome requires ServiceWorkerRegistration.showNotification()!
+      const reg = swRegistration || (navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null);
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, opts);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      new Notification(title, { body, tag, icon: './icon-192.png' });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function toICSDateUTC(ms) {
+    const d = new Date(ms);
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+  }
+
+  function exportTimersToICS(timersList, filename = 'coc-upgrade-alarms.ics') {
+    const future = (timersList || []).filter(t => t.endsAt > Date.now());
+    if (!future.length) {
+      toast('No upcoming active timers to export', 'gold');
+      return;
+    }
+    const stamp = toICSDateUTC(Date.now());
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//COC Tracker//Upgrade Alarms//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+    ];
+    for (const t of future) {
+      const startMs = t.endsAt;
+      const endMs = t.endsAt + 10 * 60 * 1000;
+      const summary = `COC: ${t.name}${t.copyIdx > 1 ? ` #${t.copyIdx}` : ''} Lv ${t.toLvl} Done`;
+      const desc = `${t.base === 'bb' ? 'Builder Base' : 'Home Village'} (${slotLabel(t.slotKey, t.base)}) finished at ${fmtDateTime(t.endsAt)}.`;
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${t.id}@coc-tracker.local`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${toICSDateUTC(startMs)}`,
+        `DTEND:${toICSDateUTC(endMs)}`,
+        `SUMMARY:${summary}`,
+        `DESCRIPTION:${desc}`,
+        'BEGIN:VALARM',
+        'TRIGGER:PT0S',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${summary}`,
+        'END:VALARM',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT10M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:10 min left — ${summary}`,
+        'END:VALARM',
+        'END:VEVENT'
+      );
+    }
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    toast(`Exported ${future.length} Calendar alarm${future.length === 1 ? '' : 's'} (.ics) — open to add to Google Calendar!`, 'ok');
+  }
+
   function updateTimerClocksOnly() {
     const now = Date.now();
     let anyJustFinished = false;
@@ -2973,8 +3247,12 @@
       if (remSec <= 0 && !t.notified) {
         t.notified = true;
         anyJustFinished = true;
-        if (state.settings.notifications && 'Notification' in window && Notification.permission === 'granted') {
-          try { new Notification(`${t.name} Lv ${t.toLvl} Finished!`, { body: `Your upgrade in ${t.base === 'bb' ? 'Builder Base' : 'Home Village'} is complete.` }); } catch (e) {}
+        if (state.settings.notifications) {
+          sendLocalNotification(
+            `${t.name} Lv ${t.toLvl} Finished!`,
+            `Your upgrade in ${t.base === 'bb' ? 'Builder Base' : 'Home Village'} (${slotLabel(t.slotKey, t.base)}) is complete.`,
+            `coc-${t.id}`
+          );
         }
         toast(`${t.name} Lv ${t.toLvl} upgrade finished!`, 'ok');
       }
@@ -3829,8 +4107,8 @@
   document.getElementById('mode-home').addEventListener('click', () => { state.mode = 'home'; state.filters.upgCat = 'all'; state.filters.wikiCat = 'all'; saveState(); renderAll(); });
   document.getElementById('mode-bb').addEventListener('click', () => { state.mode = 'bb'; state.filters.upgCat = 'all'; state.filters.wikiCat = 'all'; saveState(); renderAll(); });
 
-  document.querySelectorAll('.nav-tab').forEach(btn => {
-    btn.addEventListener('click', () => { state.tab = btn.dataset.tab; saveState(); renderAll(); });
+  document.querySelectorAll('.nav-tab, .bnav-btn').forEach(btn => {
+    btn.addEventListener('click', () => { state.tab = btn.dataset.tab; saveState(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   });
 
   document.getElementById('btn-open-import').addEventListener('click', () => { updateImportPreview(); openOverlay('modal-import'); });
@@ -3884,21 +4162,33 @@
 
   document.getElementById('btn-toggle-notif').addEventListener('click', async () => {
     if (!('Notification' in window)) { toast('Browser does not support notifications', 'err'); return; }
-    if (state.settings.notifications) {
+    if (state.settings.notifications && Notification.permission === 'granted') {
       state.settings.notifications = false;
       document.getElementById('btn-toggle-notif').textContent = 'Enable Alerts';
       saveState();
       return;
     }
-    const perm = await Notification.requestPermission();
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
     if (perm === 'granted') {
       state.settings.notifications = true;
       document.getElementById('btn-toggle-notif').textContent = 'Alerts Enabled';
       saveState();
-      toast('Timer completion alerts enabled!', 'ok');
+      toast('Alerts enabled! (Uses Service Worker when open/backgrounded)', 'ok');
     } else {
-      toast('Notification permission was blocked', 'err');
+      toast('Notification permission was blocked in Chrome settings', 'err');
     }
+  });
+  document.getElementById('btn-test-notif').addEventListener('click', async () => {
+    if (!('Notification' in window)) { toast('Browser does not support notifications', 'err'); return; }
+    if (Notification.permission !== 'granted') {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { toast('Allow notification permission first', 'err'); return; }
+    }
+    state.settings.notifications = true;
+    document.getElementById('btn-toggle-notif').textContent = 'Alerts Enabled';
+    saveState();
+    const ok = await sendLocalNotification('COC Tracker Test Alert', 'Notifications are working while the app/tab is open!', 'coc-test');
+    toast(ok ? 'Sent test notification!' : 'Could not display notification in this browser', ok ? 'ok' : 'err');
   });
 
   document.getElementById('btn-export-backup').addEventListener('click', () => {
@@ -3934,6 +4224,9 @@
   });
 
   // Overview buttons
+  document.getElementById('btn-export-ics-all').addEventListener('click', () => {
+    exportTimersToICS(state.timers.filter(t => t.base === state.mode), `coc-${state.mode}-alarms.ics`);
+  });
   document.getElementById('btn-potion-builder').addEventListener('click', applyBuilderPotion);
   document.getElementById('btn-start-next-overview').addEventListener('click', () => startNextPlanned('all'));
   document.getElementById('btn-goto-upgrades').addEventListener('click', () => { state.tab = 'upgrades'; saveState(); renderAll(); });
@@ -4053,6 +4346,10 @@
       const { act, id } = actBtn.dataset;
       if (act === 'complete') completeTimer(id);
       else if (act === 'boost1h') boostTimer(id, 3600);
+      else if (act === 'ics') {
+        const t = state.timers.find(x => x.id === id);
+        if (t) exportTimersToICS([t], `coc-${norm(t.name).replace(/\s+/g,'-')}-lv${t.toLvl}.ics`);
+      }
       else if (act === 'cancel') cancelTimer(id, true);
       return;
     }
@@ -4184,8 +4481,71 @@
     }
   });
 
+  // --- PWA Install Prompt & Service Worker ---
+  let deferredInstallPrompt = null;
+  const installStrip = document.getElementById('install-strip');
+  const installDismissedKey = 'coc_tracker_install_dismissed';
+
+  function isStandaloneMode() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (!isStandaloneMode() && !sessionStorage.getItem(installDismissedKey)) {
+      installStrip.classList.add('show');
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    installStrip.classList.remove('show');
+    toast('COC Tracker installed to your home screen!', 'ok');
+  });
+
+  async function triggerInstallApp() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installStrip.classList.remove('show');
+      }
+      deferredInstallPrompt = null;
+    } else if (isStandaloneMode()) {
+      toast('COC Tracker is already installed as an app!', 'ok');
+    } else {
+      toast('In Android Chrome: tap the 3-dot menu (⋮) → "Add to Home screen" / "Install app"', 'gold');
+    }
+  }
+
+  document.getElementById('btn-install-banner').addEventListener('click', triggerInstallApp);
+  document.getElementById('btn-install-settings').addEventListener('click', triggerInstallApp);
+  document.getElementById('btn-install-dismiss').addEventListener('click', () => {
+    sessionStorage.setItem(installDismissedKey, '1');
+    installStrip.classList.remove('show');
+  });
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => { swRegistration = reg; })
+        .catch(() => {});
+    });
+  }
+
+  // Immediately catch up timers & fire notifications for any upgrades that completed while hidden
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      updateTimerClocksOnly();
+      renderKPIsAndCounts();
+      if (state.lastImportAt) document.getElementById('last-import-label').textContent = fmtRel(state.lastImportAt);
+    }
+  });
+
   // Live 1-second timer tick + 60-second relative import label refresh
   renderAll();
+  updateTimerClocksOnly();
   setInterval(updateTimerClocksOnly, 1000);
   setInterval(() => {
     if (state.lastImportAt) document.getElementById('last-import-label').textContent = fmtRel(state.lastImportAt);
