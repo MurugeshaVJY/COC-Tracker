@@ -2666,7 +2666,107 @@
     return tl ? tl.finishAt : Date.now();
   }
 
+  function matchImportedTimerSlots(base, incomingTimers, prevTimers, prevPlan, bCap) {
+    const lanes = ['builder', 'lab', 'pet'];
+    const planSlotsWithItems = new Set(prevPlan.filter(p => p.base === base && p.slotKey).map(p => p.slotKey));
+    const matchedPlanIds = new Set();
+    let preservedCount = 0;
+    let planMatchedCount = 0;
+
+    for (const lane of lanes) {
+      const inc = incomingTimers.filter(t => t.base === base && getLaneForCatBase(t.cat, base) === lane);
+      if (!inc.length) continue;
+
+      const prev = prevTimers.filter(t => t.base === base && t.slotKey && slotLane(t.slotKey) === lane);
+      const lanePlan = prevPlan.filter(p => p.base === base && p.slotKey && slotLane(p.slotKey) === lane);
+      const usedSlots = new Set();
+      const usedPrev = new Set();
+      const usedPlan = new Set();
+
+      const claimSlot = (timer, slotKey, reason) => {
+        if (!slotKey || slotLane(slotKey) !== lane || usedSlots.has(slotKey)) return false;
+        timer.slotKey = slotKey;
+        usedSlots.add(slotKey);
+        if (reason === 'prev') preservedCount++;
+        if (reason === 'plan') planMatchedCount++;
+        return true;
+      };
+
+      // Pass 1a: Exact match to a previously ongoing timer (uid + toLvl)
+      for (const t of inc) {
+        if (t.slotKey) continue;
+        const idx = prev.findIndex((p, i) => !usedPrev.has(i) && !usedSlots.has(p.slotKey) && p.uid === t.uid && p.toLvl === t.toLvl);
+        if (idx >= 0 && claimSlot(t, prev[idx].slotKey, 'prev')) usedPrev.add(idx);
+      }
+
+      // Pass 1b: Match previous timer by item and level transition (handles copyIdx shifts on re-export)
+      for (const t of inc) {
+        if (t.slotKey) continue;
+        const idx = prev.findIndex((p, i) => !usedPrev.has(i) && !usedSlots.has(p.slotKey) && p.cat === t.cat && p.name === t.name && p.fromLvl === t.fromLvl && p.toLvl === t.toLvl);
+        if (idx >= 0 && claimSlot(t, prev[idx].slotKey, 'prev')) usedPrev.add(idx);
+      }
+
+      // Pass 2a: Newly started upgrade matches a planned item exactly (uid + toLvl)
+      for (const t of inc) {
+        if (t.slotKey) continue;
+        const idx = lanePlan.findIndex((p, i) => !usedPlan.has(i) && !usedSlots.has(p.slotKey) && p.uid === t.uid && p.toLvl === t.toLvl);
+        if (idx >= 0 && claimSlot(t, lanePlan[idx].slotKey, 'plan')) {
+          usedPlan.add(idx);
+          matchedPlanIds.add(lanePlan[idx].id);
+        }
+      }
+
+      // Pass 2b: Newly started upgrade matches a planned item by item and level transition
+      for (const t of inc) {
+        if (t.slotKey) continue;
+        const idx = lanePlan.findIndex((p, i) => !usedPlan.has(i) && !usedSlots.has(p.slotKey) && p.cat === t.cat && p.name === t.name && p.fromLvl === t.fromLvl && p.toLvl === t.toLvl);
+        if (idx >= 0 && claimSlot(t, lanePlan[idx].slotKey, 'plan')) {
+          usedPlan.add(idx);
+          matchedPlanIds.add(lanePlan[idx].id);
+        }
+      }
+
+      // Pass 2c: Newly started upgrade matches a planned item by item and target level
+      for (const t of inc) {
+        if (t.slotKey) continue;
+        const idx = lanePlan.findIndex((p, i) => !usedPlan.has(i) && !usedSlots.has(p.slotKey) && p.cat === t.cat && p.name === t.name && p.toLvl === t.toLvl);
+        if (idx >= 0 && claimSlot(t, lanePlan[idx].slotKey, 'plan')) {
+          usedPlan.add(idx);
+          matchedPlanIds.add(lanePlan[idx].id);
+        }
+      }
+
+      // Pass 3: Remaining unmatched timers take lowest free real slot (preferring slots without a queued plan)
+      const normalCap = lane === 'builder' ? bCap : 1;
+      const remaining = inc.filter(t => !t.slotKey).sort((a, b) => a.endsAt - b.endsAt);
+      for (const t of remaining) {
+        let chosen = null;
+        for (let i = 1; i <= normalCap; i++) {
+          const k = `${lane}:${i}`;
+          if (!usedSlots.has(k) && !planSlotsWithItems.has(k)) { chosen = k; break; }
+        }
+        if (!chosen) {
+          for (let i = 1; i <= normalCap; i++) {
+            const k = `${lane}:${i}`;
+            if (!usedSlots.has(k)) { chosen = k; break; }
+          }
+        }
+        if (!chosen) {
+          let i = normalCap + 1;
+          while (usedSlots.has(`${lane}:${i}`)) i++;
+          chosen = `${lane}:${i}`;
+        }
+        t.slotKey = chosen;
+        usedSlots.add(chosen);
+      }
+    }
+
+    return { preservedCount, planMatchedCount, matchedPlanIds };
+  }
+
   function commitImport(parsed) {
+    const prevTimers = state.timers.slice();
+    const prevPlan = state.plan.slice();
     if (parsed.home) state.village.home = parsed.home;
     if (parsed.bb) state.village.bb = parsed.bb;
     state.settings.builders = parsed.detectedBuilders;
@@ -2674,12 +2774,26 @@
     const importedBases = new Set();
     if (parsed.home) importedBases.add('home');
     if (parsed.bb) importedBases.add('bb');
+
+    // Clear any stale slotKeys on incoming timers and smart-match against previous timers & plan
+    for (const t of parsed.timers) t.slotKey = null;
+    let totalPreserved = 0;
+    let totalPlanMatched = 0;
+    const allMatchedPlanIds = new Set();
+    for (const base of importedBases) {
+      const m = matchImportedTimerSlots(base, parsed.timers, prevTimers, prevPlan, getBuilderCap(base));
+      totalPreserved += m.preservedCount;
+      totalPlanMatched += m.planMatchedCount;
+      for (const id of m.matchedPlanIds) allMatchedPlanIds.add(id);
+    }
+
     state.timers = [
-      ...state.timers.filter(t => !importedBases.has(t.base)),
+      ...prevTimers.filter(t => !importedBases.has(t.base)),
       ...parsed.timers,
     ];
     // Prune plan items whose entry no longer matches or is already upgrading
     state.plan = state.plan.filter(p => {
+      if (allMatchedPlanIds.has(p.id)) return false;
       const v = state.village[p.base];
       if (!v) return false;
       const entry = v.entries.find(e => e.uid === p.uid);
@@ -2694,7 +2808,11 @@
     saveState();
     renderAll();
     closeOverlay('modal-import');
-    toast(`Imported ${parsed.tag} (TH${parsed.thLvl}) · ${parsed.timers.length} active timer${parsed.timers.length === 1 ? '' : 's'} detected`, 'ok');
+    const matchParts = [];
+    if (totalPreserved) matchParts.push(`${totalPreserved} kept slot${totalPreserved === 1 ? '' : 's'}`);
+    if (totalPlanMatched) matchParts.push(`${totalPlanMatched} from plan`);
+    const matchNote = matchParts.length ? ` (${matchParts.join(', ')})` : '';
+    toast(`Imported ${parsed.tag} (TH${parsed.thLvl}) · ${parsed.timers.length} active timer${parsed.timers.length === 1 ? '' : 's'} detected${matchNote}`, 'ok');
   }
 
   function addToPlan(rec, preferredSlotKey = null, silent = false) {
