@@ -34,10 +34,10 @@
     --gold-soft: rgba(232, 179, 57, 0.14);
     --emerald: #2ec27e;
     --emerald-soft: rgba(46, 194, 126, 0.14);
-    --elixir: #38bdf8;
-    --elixir-soft: rgba(56, 189, 248, 0.13);
-    --dark: #2dd4bf;
-    --dark-soft: rgba(45, 212, 191, 0.13);
+    --elixir: #b45df8;
+    --elixir-soft: rgba(180, 93, 248, 0.15);
+    --dark: #8e96a4;
+    --dark-soft: rgba(92, 99, 112, 0.28);
     --danger: #f06a6a;
     --danger-soft: rgba(240, 106, 106, 0.14);
     --amber: #f59e0b;
@@ -64,7 +64,7 @@
   body {
     background-image:
       radial-gradient(1200px 600px at 85% -10%, rgba(232, 179, 57, 0.06), transparent 60%),
-      radial-gradient(900px 500px at -10% 0%, rgba(56, 189, 248, 0.045), transparent 55%);
+      radial-gradient(900px 500px at -10% 0%, rgba(180, 93, 248, 0.055), transparent 55%);
     background-attachment: fixed;
   }
   a { color: var(--gold); text-decoration: none; }
@@ -281,7 +281,7 @@
   }
   .res-dot.G { background: var(--gold); }
   .res-dot.E { background: var(--elixir); }
-  .res-dot.DE { background: var(--dark); }
+  .res-dot.DE { background: #191d24; border: 1.5px solid #8e96a4; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55); }
   .res-item .val { font-weight: 700; font-family: var(--font-mono); font-size: 12px; }
   .res-item .lbl { color: var(--text-3); font-size: 11.5px; }
 
@@ -842,8 +842,8 @@
   .tl-node:last-child::before,
   .tl-node:has(+ .tl-add-tail)::before { display: none; }
   .tl-node.ongoing::before { background: linear-gradient(90deg, rgba(46,194,126,0.65), rgba(232,179,57,0.45)); }
-  .tl-node.planned.lab::before { background: rgba(56,189,248,0.32); }
-  .tl-node.planned.pet::before { background: rgba(45,212,191,0.32); }
+  .tl-node.planned.lab::before { background: rgba(180, 93, 248, 0.36); }
+  .tl-node.planned.pet::before { background: rgba(142, 150, 164, 0.32); }
   .tl-node.planned.builder::before { background: rgba(232,179,57,0.32); }
   .tl-dot {
     position: absolute; left: 4px; top: 1px;
@@ -1006,8 +1006,32 @@
   .gantt-bar:hover { filter: brightness(1.12); z-index: 3; }
   .gantt-bar.ongoing { background: linear-gradient(90deg, #2ec27e, #48d695); }
   .gantt-bar.planned { background: linear-gradient(90deg, #e8b339, #f5c85b); }
-  .gantt-bar.planned.lab { background: linear-gradient(90deg, #38bdf8, #6fd1fa); }
-  .gantt-bar.planned.pet { background: linear-gradient(90deg, #2dd4bf, #5ce3d2); }
+  .gantt-bar.planned.lab { background: linear-gradient(90deg, #9d4edd, #c77dff); color: #f8f5ff; }
+  .gantt-bar.planned.pet { background: linear-gradient(90deg, #252a34, #495061); color: #eef2f7; border-color: rgba(142,150,164,0.45); }
+
+  /* Sleep-window preference indicators */
+  .sleep-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.03em;
+    padding: 1px 6px; border-radius: 999px; white-space: nowrap;
+  }
+  .sleep-pill.awake {
+    background: var(--emerald-soft); color: #5ce0a0;
+    border: 1px solid rgba(46, 194, 126, 0.28);
+  }
+  .sleep-pill.conflict {
+    background: rgba(107, 114, 128, 0.24); color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+  }
+  .sleep-divider {
+    display: flex; align-items: center; gap: 8px;
+    margin: 6px 0 2px; padding: 5px 8px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed rgba(148, 163, 184, 0.28);
+    font-size: 11px; font-weight: 600; color: var(--text-2);
+  }
+  .row-item.sleep-conflict { opacity: 0.78; border-color: rgba(148, 163, 184, 0.2); }
 
   /* Form controls for Add / Edit Plan Modals */
   .form-grid {
@@ -1386,6 +1410,7 @@
         <strong>How to copy from Clash of Clans:</strong> Open <em>Settings &rarr; More Settings &rarr; Data Export &rarr; Copy</em>. Paste the JSON below (everything stays 100% local in your browser).
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <a id="btn-open-coc" class="btn btn-gold btn-sm" href="intent://#Intent;scheme=clashofclans;package=com.supercell.clashofclans;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.supercell.clashofclans;end" style="text-decoration:none;">Open CoC</a>
         <button id="btn-paste-clip" class="btn btn-sm">Paste from Clipboard</button>
         <label class="btn btn-sm" style="cursor:pointer;">
           Upload .json File
@@ -1464,6 +1489,25 @@
           <span>Walls are instant (0s) and never add builder hours.</span>
         </div>
         <input type="checkbox" id="set-walls-pct" style="width:18px;height:18px;accent-color:var(--gold);cursor:pointer;">
+      </div>
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div class="setting-label">
+            <strong>Night Sleep Schedule</strong>
+            <span>Planner prioritizes upgrades finishing before sleep or after wake (<span id="sleep-window-preview">11:00 PM – 7:00 AM</span>).</span>
+          </div>
+          <input type="checkbox" id="set-sleep-enabled" style="width:18px;height:18px;accent-color:var(--gold);cursor:pointer;flex-shrink:0;">
+        </div>
+        <div id="sleep-time-inputs" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);">
+            <span>Sleep</span>
+            <input type="time" id="set-sleep-start" class="select-ctrl" style="color-scheme:dark;">
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);">
+            <span>Wake</span>
+            <input type="time" id="set-sleep-end" class="select-ctrl" style="color-scheme:dark;">
+          </label>
+        </div>
       </div>
       <div class="setting-row">
         <div class="setting-label">
@@ -1755,6 +1799,9 @@
         scope: 'thmax',
         wallsInPct: false,
         notifications: false,
+        sleepEnabled: true,
+        sleepStart: '23:00',
+        sleepEnd: '07:00',
       },
       wikiSyncedAt: null,
       filters: {
@@ -1799,16 +1846,55 @@
     }
   }
 
-  // Formatting utilities
+  // Formatting utilities (always full exact integer with commas — no K/M/B abbreviation)
   function fmtNum(n) {
     if (!n || n <= 0) return '0';
-    const trim = s => s.includes('.') ? s.replace(/\.?0+$/, '') : s;
-    if (n >= 1e9) return trim((n / 1e9).toFixed(2)) + 'B';
-    if (n >= 1e6) return trim((n / 1e6).toFixed(n >= 1e7 ? 1 : 2)) + 'M';
-    if (n >= 1e3) return trim((n / 1e3).toFixed(n >= 1e5 ? 0 : 1)) + 'K';
     return Math.round(n).toLocaleString('en-US');
   }
   function fmtExact(n) { return Math.round(n || 0).toLocaleString('en-US'); }
+
+  // Sleep-window helpers
+  function parseHHMM(str, fallbackMins) {
+    if (typeof str !== 'string' || !/^\d{1,2}:\d{2}$/.test(str)) return fallbackMins;
+    const [h, m] = str.split(':').map(Number);
+    if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return fallbackMins;
+    return h * 60 + m;
+  }
+  function fmtHHMM12(hhmm) {
+    const mins = parseHHMM(hhmm, 0);
+    const h24 = Math.floor(mins / 60);
+    const m = mins % 60;
+    const ampm = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = h24 % 12 || 12;
+    return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+  }
+  function isDuringSleep(tsMs) {
+    if (!state.settings.sleepEnabled) return false;
+    const start = parseHHMM(state.settings.sleepStart, 23 * 60);
+    const end = parseHHMM(state.settings.sleepEnd, 7 * 60);
+    if (start === end) return false;
+    const d = new Date(tsMs);
+    const cur = d.getHours() * 60 + d.getMinutes();
+    return start > end ? (cur >= start || cur < end) : (cur >= start && cur < end);
+  }
+  function getNextSleepStartMs(fromMs) {
+    const start = parseHHMM(state.settings.sleepStart, 23 * 60);
+    const d = new Date(fromMs);
+    d.setHours(Math.floor(start / 60), start % 60, 0, 0);
+    if (d.getTime() <= fromMs) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+  function getSleepFinishInfo(endMs, startMs = Date.now()) {
+    if (!state.settings.sleepEnabled) return null;
+    const start = parseHHMM(state.settings.sleepStart, 23 * 60);
+    const end = parseHHMM(state.settings.sleepEnd, 7 * 60);
+    if (start === end) return null;
+    if (isDuringSleep(endMs)) return { conflict: true, label: 'During Sleep' };
+    const nextSleep = getNextSleepStartMs(startMs);
+    return endMs < nextSleep
+      ? { conflict: false, label: 'Before Sleep' }
+      : { conflict: false, label: 'After Wake' };
+  }
 
   function fmtDur(sec) {
     sec = Math.max(0, Math.round(sec || 0));
@@ -3104,9 +3190,13 @@
     document.getElementById('slot-add-subtitle').textContent = tl.items.length
       ? `${tl.items.length} item${tl.items.length === 1 ? '' : 's'} currently queued in this slot`
       : 'Queue your next upgrade(s) for this slot';
+    const sleepBanner = state.settings.sleepEnabled && parseHHMM(state.settings.sleepStart, 23 * 60) !== parseHHMM(state.settings.sleepEnd, 7 * 60)
+      ? `<div style="width:100%;font-size:11px;color:var(--text-3);padding-top:4px;border-top:1px solid rgba(255,255,255,0.06);">Sleep window: <strong style="color:var(--text-2);">${esc(fmtHHMM12(state.settings.sleepStart))} – ${esc(fmtHHMM12(state.settings.sleepEnd))}</strong> &middot; Items finishing awake appear first</div>`
+      : '';
     document.getElementById('slot-add-context').innerHTML = `
       <div>${ongoingTxt}</div>
       <div>Next item starts: <strong>${esc(fmtDateTime(tl.nextStartAt))}</strong></div>
+      ${sleepBanner}
     `;
 
     const q = document.getElementById('slot-add-search').value.toLowerCase().trim();
@@ -3133,11 +3223,25 @@
       }
     }
 
-    let rows = [...candidateMap.values()];
-    if (sort === 'time_asc') rows.sort((a, b) => a.secs - b.secs || a.name.localeCompare(b.name));
-    else if (sort === 'time_desc') rows.sort((a, b) => b.secs - a.secs || a.name.localeCompare(b.name));
-    else if (sort === 'cost_asc') rows.sort((a, b) => a.cost - b.cost);
-    else if (sort === 'name') rows.sort((a, b) => a.name.localeCompare(b.name) || a.fromLvl - b.fromLvl);
+    const baseCmp = (a, b) => {
+      if (sort === 'time_asc') return a.secs - b.secs || a.name.localeCompare(b.name);
+      if (sort === 'time_desc') return b.secs - a.secs || a.name.localeCompare(b.name);
+      if (sort === 'cost_asc') return a.cost - b.cost || a.secs - b.secs;
+      if (sort === 'name') return a.name.localeCompare(b.name) || a.fromLvl - b.fromLvl;
+      return 0;
+    };
+
+    let rows = [...candidateMap.values()].map(r => {
+      const estEnd = tl.nextStartAt + applyPass(r.baseSec || 0) * 1000;
+      const sleepInfo = getSleepFinishInfo(estEnd, tl.nextStartAt);
+      return { r, estEnd, sleepInfo };
+    });
+    rows.sort((a, b) => {
+      const sa = a.sleepInfo && a.sleepInfo.conflict ? 1 : 0;
+      const sb = b.sleepInfo && b.sleepInfo.conflict ? 1 : 0;
+      if (sa !== sb) return sa - sb;
+      return baseCmp(a.r, b.r);
+    });
 
     const listEl = document.getElementById('slot-add-list');
     if (!curVillage()) {
@@ -3149,21 +3253,32 @@
       return;
     }
 
-    listEl.innerHTML = rows.slice(0, 80).map(r => {
-      const estEnd = tl.nextStartAt + applyPass(r.baseSec || 0) * 1000;
+    const visible = rows.slice(0, 80);
+    let shownSleepDivider = false;
+    const htmlParts = [];
+    for (const { r, estEnd, sleepInfo } of visible) {
+      const isConflict = !!(sleepInfo && sleepInfo.conflict);
+      if (isConflict && !shownSleepDivider) {
+        shownSleepDivider = true;
+        htmlParts.push(`<div class="sleep-divider">Completes during sleep (${esc(fmtHHMM12(state.settings.sleepStart))} – ${esc(fmtHHMM12(state.settings.sleepEnd))}) &middot; lower preference</div>`);
+      }
       const alreadyHasEarlier = (plannedMaxByUid[r.uid] || 0) > 0;
       const encoded = encodeURIComponent(JSON.stringify({
         base: state.mode, uid: r.uid, cat: r.cat, name: r.name, copyIdx: r.copyIdx,
         fromLvl: r.fromLvl, toLvl: r.toLvl, baseSec: r.baseSec,
         unitCost: r.unitCost ?? r.cost, res: r.res, lane: r.lane, isWall: false,
       }));
-      return `
-        <div class="row-item">
+      const sleepBadge = sleepInfo
+        ? `<span class="sleep-pill ${isConflict ? 'conflict' : 'awake'}">${esc(sleepInfo.label)}</span>`
+        : '';
+      htmlParts.push(`
+        <div class="row-item ${isConflict ? 'sleep-conflict' : ''}">
           ${itemArtHtml(r.item, 'sm', r.name)}
           <div class="row-main">
             <div class="row-title" style="cursor:default;">
               ${esc(r.name)}${r.copyIdx > 1 ? ` #${r.copyIdx}` : ''}
               <span class="lvl-badge up">Lv ${r.fromLvl} &rarr; ${r.toLvl}</span>
+              ${sleepBadge}
               ${alreadyHasEarlier ? `<span class="lvl-badge">Next after queued</span>` : ''}
             </div>
             <div class="row-sub">
@@ -3176,8 +3291,9 @@
           </div>
           <button class="btn btn-gold btn-xs" data-slot-add-payload="${encoded}">+ Add</button>
         </div>
-      `;
-    }).join('');
+      `);
+    }
+    listEl.innerHTML = htmlParts.join('');
   }
 
   // --- Edit Planned Item Modal ---
@@ -3793,8 +3909,8 @@
           <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text-2);">
             <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#2ec27e;display:inline-block;"></span>Ongoing upgrade</span>
             <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#e8b339;display:inline-block;"></span>Planned builder (click to edit)</span>
-            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#38bdf8;display:inline-block;"></span>Planned lab</span>
-            ${state.mode === 'home' ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#2dd4bf;display:inline-block;"></span>Planned pet</span>` : ''}
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#b45df8;display:inline-block;"></span>Planned lab</span>
+            ${state.mode === 'home' ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#252a34;border:1px solid #8e96a4;display:inline-block;"></span>Planned pet</span>` : ''}
           </div>
         </div>
       </div>
@@ -3885,6 +4001,7 @@
                   </div>
                   <div class="tl-dates">
                     <span>Ends <span class="finish">${esc(fmtDateTime(t.endsAt))}</span></span>
+                    ${isDuringSleep(t.endsAt) && !done ? `<span class="sleep-pill conflict" title="Finishes during your sleep window">Sleep</span>` : ''}
                   </div>
                   <div class="tl-dates" style="margin-top:2px;">
                     <span class="mono" data-clock-for="${esc(t.id)}" style="color:${done ? 'var(--emerald)' : 'var(--text)'};font-weight:600;">${fmtCountdown(remSec)}</span>
@@ -3943,6 +4060,7 @@
                     <span>${esc(fmtDateTime(p.startAt))}</span>
                     <span class="arrow">&rarr;</span>
                     <span class="finish">${esc(fmtDateTime(p.endAt))}</span>
+                    ${isDuringSleep(p.endAt) ? `<span class="sleep-pill conflict" title="Finishes during your sleep window">Sleep</span>` : ''}
                   </div>
                   ${p.note ? `<div class="tl-note" title="${esc(p.note)}">${esc(p.note)}</div>` : ''}
                 </div>
@@ -4457,6 +4575,29 @@
   document.getElementById('json-input').addEventListener('input', updateImportPreview);
   document.getElementById('btn-confirm-import').addEventListener('click', () => { if (pendingImport) commitImport(pendingImport); });
 
+  // Platform-aware Open CoC deep link (Android intent with Play Store fallback; clashofclans:// elsewhere)
+  const openCocBtn = document.getElementById('btn-open-coc');
+  if (openCocBtn) {
+    const isAndroid = /Android/i.test(navigator.userAgent || '');
+    openCocBtn.href = isAndroid
+      ? 'intent://#Intent;scheme=clashofclans;package=com.supercell.clashofclans;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.supercell.clashofclans;end'
+      : 'clashofclans://';
+    openCocBtn.addEventListener('click', () => {
+      toast('Opening Clash of Clans…', 'gold');
+    });
+  }
+
+  function updateSleepSettingsUI() {
+    const enabled = state.settings.sleepEnabled !== false;
+    document.getElementById('set-sleep-enabled').checked = enabled;
+    document.getElementById('set-sleep-start').value = state.settings.sleepStart || '23:00';
+    document.getElementById('set-sleep-end').value = state.settings.sleepEnd || '07:00';
+    document.getElementById('sleep-time-inputs').style.opacity = enabled ? '1' : '0.45';
+    document.getElementById('sleep-window-preview').textContent = enabled
+      ? `${fmtHHMM12(state.settings.sleepStart || '23:00')} – ${fmtHHMM12(state.settings.sleepEnd || '07:00')}`
+      : 'Disabled';
+  }
+
   // Settings
   document.getElementById('btn-open-settings').addEventListener('click', () => {
     document.getElementById('set-goldpass').value = String(state.settings.goldPass);
@@ -4464,6 +4605,7 @@
     document.getElementById('set-bb-builders').value = String(state.settings.bbBuilders);
     document.getElementById('set-scope').value = state.settings.scope;
     document.getElementById('set-walls-pct').checked = !!state.settings.wallsInPct;
+    updateSleepSettingsUI();
     const notifBtn = document.getElementById('btn-toggle-notif');
     notifBtn.textContent = state.settings.notifications ? 'Alerts Enabled' : 'Enable Alerts';
     openOverlay('modal-settings');
@@ -4473,6 +4615,9 @@
   document.getElementById('set-bb-builders').addEventListener('change', e => { state.settings.bbBuilders = Number(e.target.value); saveState(); renderAll(); });
   document.getElementById('set-scope').addEventListener('change', e => { state.settings.scope = e.target.value; saveState(); renderAll(); });
   document.getElementById('set-walls-pct').addEventListener('change', e => { state.settings.wallsInPct = e.target.checked; saveState(); renderAll(); });
+  document.getElementById('set-sleep-enabled').addEventListener('change', e => { state.settings.sleepEnabled = e.target.checked; updateSleepSettingsUI(); saveState(); renderAll(); if (activeSlotAddKey) renderSlotAddModal(); });
+  document.getElementById('set-sleep-start').addEventListener('change', e => { if (e.target.value) state.settings.sleepStart = e.target.value; updateSleepSettingsUI(); saveState(); renderAll(); if (activeSlotAddKey) renderSlotAddModal(); });
+  document.getElementById('set-sleep-end').addEventListener('change', e => { if (e.target.value) state.settings.sleepEnd = e.target.value; updateSleepSettingsUI(); saveState(); renderAll(); if (activeSlotAddKey) renderSlotAddModal(); });
 
   document.getElementById('btn-toggle-notif').addEventListener('click', async () => {
     if (!('Notification' in window)) { toast('Browser does not support notifications', 'err'); return; }
@@ -4520,7 +4665,14 @@
     try {
       const parsed = JSON.parse(await f.text());
       if (!parsed.village || !parsed.settings) throw new Error('Invalid backup structure');
-      state = { ...defaultState(), ...parsed };
+      const def = defaultState();
+      state = {
+        ...def,
+        ...parsed,
+        village: { ...def.village, ...(parsed.village || {}) },
+        settings: { ...def.settings, ...(parsed.settings || {}) },
+        filters: { ...def.filters, ...(parsed.filters || {}) },
+      };
       saveState(); renderAll(); closeOverlay('modal-settings');
       toast('Backup restored successfully!', 'ok');
     } catch (err) {

@@ -1,5 +1,5 @@
 // COC Tracker Service Worker — offline shell caching + Android notification click handling
-const CACHE_NAME = 'coc-tracker-pwa-v6';
+const CACHE_NAME = 'coc-tracker-pwa-v7';
 const APP_SHELL = [
   './',
   './index.html',
