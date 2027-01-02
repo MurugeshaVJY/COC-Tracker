@@ -1102,6 +1102,31 @@
     background: var(--surface);
     font-size: 11px; color: var(--text-2);
   }
+  .gantt-stack {
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .gantt-group-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 9px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .gantt-group-title {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-display);
+    font-size: 16px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--text);
+  }
+  .gantt-group-dot {
+    width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0;
+  }
+  .gantt-group-dot.builder { background: var(--gold); }
+  .gantt-group-dot.lab { background: var(--elixir); }
+  .gantt-group-dot.pet { background: #252a34; border: 1.5px solid #8e96a4; }
+  .gantt-group-meta {
+    font-size: 11.5px; color: var(--text-2); font-variant-numeric: tabular-nums;
+  }
+  .gantt-group-meta strong { color: var(--text); }
   .gantt-add-btn {
     position: absolute; top: 50%; transform: translateY(-50%);
     width: 28px; height: 28px; border-radius: 6px;
@@ -4433,22 +4458,10 @@
     return `${d}d / view`;
   }
 
-  function renderGanttHtml(timelines, wrapEl) {
-    const now = Date.now();
-    const rawScale = state.filters.ganttScale ?? 3;
-    const isFit = rawScale === 'fit';
-    const windowDays = isFit ? 3 : Math.max(0.5, Math.min(30, Number(rawScale) || 3));
-    const windowHours = windowDays * 24;
-
-    const wrapW = (wrapEl && wrapEl.clientWidth > 0)
-      ? wrapEl.clientWidth
-      : Math.min(1232, Math.max(320, window.innerWidth - 32));
-    const labelW = window.innerWidth <= 640 ? 116 : 144;
-    const availW = Math.max(200, wrapW - labelW - 2);
-
-    const lastFinishMs = Math.max(now, ...timelines.map(tl => tl.finishAt));
+  function renderSingleGanttCardHtml(groupMeta, groupTimelines, opts) {
+    const { now, isFit, windowHours, availW, sleepActive } = opts;
+    const lastFinishMs = Math.max(now, ...groupTimelines.map(tl => tl.finishAt));
     const planSpanHours = Math.max(0, (lastFinishMs - now) / 3600000);
-    // Scrollable until the last planned day (+2h padding), and at least the active window width
     const minWindowHours = isFit ? Math.max(12, planSpanHours + 2) : windowHours;
     const totalHours = isFit
       ? Math.max(12, planSpanHours + 2)
@@ -4456,17 +4469,14 @@
     const maxEnd = now + totalHours * 3600000;
     const pxPerHour = isFit ? (availW / totalHours) : (availW / windowHours);
     const rawCanvasW = isFit ? availW : Math.max(availW, Math.round(totalHours * pxPerHour));
-    // Extra trailing room on scrollable canvas so the end-of-row + button is never clipped
     const canvasW = isFit ? availW : rawCanvasW + 44;
 
-    // Pick smallest round tick step so labels never collide
     const stepChoices = [2, 3, 4, 6, 12, 24, 48, 72, 168, 336];
     const stepHours = stepChoices.find(h => h * pxPerHour >= 76) || 336;
 
     let ticksHtml = `<span class="gantt-tick now-tick" style="left:0px;">Now</span>`;
     let gridHtml = `<div class="gantt-gridline now-line" style="left:0px;"></div>`;
 
-    // Snap ticks cleanly to local clock boundaries
     const firstTick = new Date(now);
     firstTick.setMinutes(0, 0, 0);
     const stepMs = stepHours * 3600000;
@@ -4493,11 +4503,8 @@
       ticksHtml += `<span class="gantt-tick ${isMidnight ? 'day-tick' : ''}" style="left:${x}px;">${esc(lbl)}</span>`;
     }
 
-    // Subtle sleep window shading bands behind bars
     let sleepBandsHtml = '';
-    const sleepActive = state.settings.sleepEnabled && pxPerHour >= 1.5
-      && parseHHMM(state.settings.sleepStart, 23 * 60) !== parseHHMM(state.settings.sleepEnd, 7 * 60);
-    if (sleepActive) {
+    if (sleepActive && pxPerHour >= 1.5) {
       const sMins = parseHHMM(state.settings.sleepStart, 23 * 60);
       const eMins = parseHHMM(state.settings.sleepEnd, 7 * 60);
       const dayCursor = new Date(now);
@@ -4520,7 +4527,7 @@
       }
     }
 
-    const labelsHtml = timelines.map(tl => {
+    const labelsHtml = groupTimelines.map(tl => {
       const statusTxt = tl.timer ? `Ends ${fmtAxisDate(tl.finishAt)}` : tl.items.length ? `${tl.items.length} queued` : 'Idle';
       return `
         <div class="gantt-label-cell">
@@ -4536,7 +4543,7 @@
     }).join('');
 
     const minBarPx = isFit ? 2 : 10;
-    const tracksHtml = timelines.map(tl => {
+    const tracksHtml = groupTimelines.map(tl => {
       let bars = '';
       let maxRightPx = 0;
       if (tl.timer) {
@@ -4561,6 +4568,71 @@
       return `<div class="gantt-track">${bars}</div>`;
     }).join('');
 
+    const spanLabel = planSpanHours > 0 ? fmtDur(planSpanHours * 3600) : 'Idle';
+    const endLabel = planSpanHours > 0 ? `until ${fmtDateTime(lastFinishMs)}` : 'No active or queued items';
+    const queuedCount = groupTimelines.reduce((a, tl) => a + tl.items.length, 0);
+
+    return `
+      <div class="gantt-wrap" data-gantt-group="${esc(groupMeta.key)}">
+        <div class="gantt-group-head">
+          <div class="gantt-group-title">
+            <span class="gantt-group-dot ${esc(groupMeta.key)}"></span>
+            <span>${esc(groupMeta.label)}</span>
+            <span class="count-tag">${groupTimelines.length} slot${groupTimelines.length === 1 ? '' : 's'}${queuedCount ? ` · ${queuedCount} queued` : ''}</span>
+          </div>
+          <div class="gantt-group-meta">
+            Span: <strong>${esc(spanLabel)}</strong> (${esc(endLabel)})
+          </div>
+        </div>
+        <div class="gantt-body">
+          <div class="gantt-labels-col">
+            <div class="gantt-label-head">Slot</div>
+            ${labelsHtml}
+          </div>
+          <div class="gantt-scroll-area" data-gantt-scroll="${esc(groupMeta.key)}">
+            <div class="gantt-canvas" style="width:${canvasW}px;">
+              <div class="gantt-ticks">${ticksHtml}</div>
+              <div class="gantt-rows-stage">
+                ${sleepBandsHtml}
+                ${gridHtml}
+                ${tracksHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGanttHtml(timelines, wrapEl) {
+    const now = Date.now();
+    const rawScale = state.filters.ganttScale ?? 3;
+    const isFit = rawScale === 'fit';
+    const windowDays = isFit ? 3 : Math.max(0.5, Math.min(30, Number(rawScale) || 3));
+    const windowHours = windowDays * 24;
+
+    const wrapW = (wrapEl && wrapEl.clientWidth > 0)
+      ? wrapEl.clientWidth
+      : Math.min(1232, Math.max(320, window.innerWidth - 32));
+    const labelW = window.innerWidth <= 640 ? 116 : 144;
+    const availW = Math.max(200, wrapW - labelW - 2);
+    const sleepActive = state.settings.sleepEnabled
+      && parseHHMM(state.settings.sleepStart, 23 * 60) !== parseHHMM(state.settings.sleepEnd, 7 * 60);
+
+    const groups = [
+      { key: 'builder', label: 'Builders & Heroes' },
+      { key: 'lab', label: state.mode === 'bb' ? 'Star Lab' : 'Laboratory' },
+      ...(state.mode === 'home' ? [{ key: 'pet', label: 'Pet House' }] : []),
+    ];
+
+    const chartsHtml = groups
+      .map(g => {
+        const list = timelines.filter(tl => tl.lane === g.key);
+        return list.length ? renderSingleGanttCardHtml(g, list, { now, isFit, windowHours, availW, sleepActive }) : '';
+      })
+      .filter(Boolean)
+      .join('');
+
     const presets = [
       { val: 1, lbl: '1d' },
       { val: 3, lbl: '3d' },
@@ -4573,47 +4645,36 @@
       return `<button type="button" class="${active ? 'active' : ''}" data-gantt-scale="${pr.val}">${pr.lbl}</button>`;
     }).join('');
 
-    const spanLabel = planSpanHours > 0 ? fmtDur(planSpanHours * 3600) : '0h';
-    const endLabel = planSpanHours > 0 ? fmtDateTime(lastFinishMs) : 'Now';
+    const overallFinishMs = Math.max(now, ...timelines.map(tl => tl.finishAt));
+    const overallSpanHours = Math.max(0, (overallFinishMs - now) / 3600000);
+    const spanLabel = overallSpanHours > 0 ? fmtDur(overallSpanHours * 3600) : '0h';
 
     return `
-      <div class="gantt-wrap">
-        <div class="gantt-toolbar">
-          <div class="gantt-scale-controls">
-            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);">Scale</span>
-            <div class="gantt-scale-pills" role="group" aria-label="Gantt timeline scale">${presetHtml}</div>
-            <button type="button" class="btn btn-xs gantt-zoom-btn" data-gantt-zoom="in" title="Zoom in (fewer days per screen)" aria-label="Zoom in">+</button>
-            <button type="button" class="btn btn-xs gantt-zoom-btn" data-gantt-zoom="out" title="Zoom out (more days per screen)" aria-label="Zoom out">&minus;</button>
-          </div>
-          <div class="gantt-meta">
-            <span><strong>${esc(fmtGanttScaleLabel(rawScale))}</strong></span>
-            <span>&middot;</span>
-            <span>Planned span: <strong>${esc(spanLabel)}</strong> (until ${esc(endLabel)})</span>
-          </div>
-        </div>
-        <div class="gantt-body">
-          <div class="gantt-labels-col">
-            <div class="gantt-label-head">Slot</div>
-            ${labelsHtml}
-          </div>
-          <div class="gantt-scroll-area" data-gantt-scroll="1">
-            <div class="gantt-canvas" style="width:${canvasW}px;">
-              <div class="gantt-ticks">${ticksHtml}</div>
-              <div class="gantt-rows-stage">
-                ${sleepBandsHtml}
-                ${gridHtml}
-                ${tracksHtml}
-              </div>
+      <div class="gantt-stack">
+        <div class="gantt-wrap">
+          <div class="gantt-toolbar" style="border-bottom:0;">
+            <div class="gantt-scale-controls">
+              <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);">Scale</span>
+              <div class="gantt-scale-pills" role="group" aria-label="Gantt timeline scale">${presetHtml}</div>
+              <button type="button" class="btn btn-xs gantt-zoom-btn" data-gantt-zoom="in" title="Zoom in (fewer days per screen)" aria-label="Zoom in">+</button>
+              <button type="button" class="btn btn-xs gantt-zoom-btn" data-gantt-zoom="out" title="Zoom out (more days per screen)" aria-label="Zoom out">&minus;</button>
+            </div>
+            <div class="gantt-meta">
+              <span><strong>${esc(fmtGanttScaleLabel(rawScale))}</strong></span>
+              <span>&middot;</span>
+              <span>Overall span: <strong>${esc(spanLabel)}</strong></span>
             </div>
           </div>
+          <div class="gantt-legend">
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#2ec27e;display:inline-block;"></span>Ongoing</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#e8b339;display:inline-block;"></span>Planned builder</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#b45df8;display:inline-block;"></span>Planned lab</span>
+            ${state.mode === 'home' ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#252a34;border:1px solid #8e96a4;display:inline-block;"></span>Planned pet</span>` : ''}
+            ${sleepActive ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:rgba(15,23,42,0.7);border:1px dashed rgba(148,163,184,0.45);display:inline-block;"></span>Sleep (${esc(fmtHHMM12(state.settings.sleepStart))}–${esc(fmtHHMM12(state.settings.sleepEnd))})</span>` : ''}
+            <span style="color:var(--text-3);">&middot; Each section scrolls independently</span>
+          </div>
         </div>
-        <div class="gantt-legend">
-          <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#2ec27e;display:inline-block;"></span>Ongoing</span>
-          <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#e8b339;display:inline-block;"></span>Planned builder (click to edit)</span>
-          <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#b45df8;display:inline-block;"></span>Planned lab</span>
-          ${state.mode === 'home' ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#252a34;border:1px solid #8e96a4;display:inline-block;"></span>Planned pet</span>` : ''}
-          ${sleepActive ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:rgba(15,23,42,0.7);border:1px dashed rgba(148,163,184,0.45);display:inline-block;"></span>Sleep (${esc(fmtHHMM12(state.settings.sleepStart))}–${esc(fmtHHMM12(state.settings.sleepEnd))})</span>` : ''}
-        </div>
+        ${chartsHtml}
       </div>
     `;
   }
@@ -4660,11 +4721,14 @@
     const wrapEl = document.getElementById('plan-timeline-wrap');
 
     if (viewMode === 'gantt') {
-      const prevGanttScroll = wrapEl.querySelector('[data-gantt-scroll]');
-      const savedLeft = prevGanttScroll ? prevGanttScroll.scrollLeft : 0;
+      const prevGanttScroll = {};
+      wrapEl.querySelectorAll('[data-gantt-scroll]').forEach(el => {
+        prevGanttScroll[el.dataset.ganttScroll] = el.scrollLeft;
+      });
       wrapEl.innerHTML = renderGanttHtml(shownTimelines, wrapEl);
-      const nextGanttScroll = wrapEl.querySelector('[data-gantt-scroll]');
-      if (nextGanttScroll && savedLeft > 0) nextGanttScroll.scrollLeft = savedLeft;
+      wrapEl.querySelectorAll('[data-gantt-scroll]').forEach(el => {
+        if (prevGanttScroll[el.dataset.ganttScroll]) el.scrollLeft = prevGanttScroll[el.dataset.ganttScroll];
+      });
       return;
     }
 
