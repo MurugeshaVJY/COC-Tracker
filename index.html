@@ -1102,9 +1102,58 @@
     background: var(--surface);
     font-size: 11px; color: var(--text-2);
   }
+  .gantt-add-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 1px dashed rgba(232, 179, 57, 0.55);
+    background: rgba(232, 179, 57, 0.12);
+    color: var(--gold);
+    font-size: 16px; font-weight: 700; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 3;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .gantt-add-btn:hover { background: rgba(232, 179, 57, 0.25); border-color: var(--gold); }
+  .gantt-label-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; min-width: 0;
+  }
+  .gantt-label-text { min-width: 0; flex: 1; }
+  .gantt-lbl-add {
+    flex: 0 0 22px; width: 22px; height: 22px; border-radius: 5px;
+    border: 1px solid rgba(232, 179, 57, 0.35);
+    background: rgba(232, 179, 57, 0.08);
+    color: var(--gold);
+    font-size: 14px; font-weight: 700; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .gantt-lbl-add:hover { background: rgba(232, 179, 57, 0.22); border-color: var(--gold); }
+  .prio-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 12px; border-radius: 9px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .prio-rank {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: var(--gold-soft); color: var(--gold);
+    font-family: var(--font-mono); font-size: 12px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .prio-chip {
+    font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 1px 6px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06); color: var(--text-2);
+    border: 1px solid var(--border); white-space: nowrap;
+  }
+  .prio-chip.heroes { color: #f6ad55; border-color: rgba(246, 173, 85, 0.35); background: rgba(246, 173, 85, 0.1); }
+  .prio-chip.defenses { color: #f87171; border-color: rgba(248, 113, 113, 0.32); background: rgba(248, 113, 113, 0.1); }
+  .prio-chip.resources { color: #facc15; border-color: rgba(250, 204, 21, 0.3); background: rgba(250, 204, 21, 0.09); }
+  .prio-chip.army { color: #c084fc; border-color: rgba(192, 132, 252, 0.32); background: rgba(192, 132, 252, 0.1); }
+  .prio-chip.traps { color: #94a3b8; border-color: rgba(148, 163, 184, 0.32); background: rgba(148, 163, 184, 0.1); }
   @media (max-width: 640px) {
-    .gantt-labels-col { flex: 0 0 104px; width: 104px; }
-    .gantt-label-head, .gantt-label-cell { padding: 0 8px; }
+    .gantt-labels-col { flex: 0 0 116px; width: 116px; }
+    .gantt-label-head, .gantt-label-cell { padding: 0 7px; }
     .gantt-toolbar { padding: 8px 10px; gap: 8px; }
   }
 
@@ -1457,8 +1506,8 @@
             <option value="pet">Pet House</option>
           </select>
           <button id="btn-plan-start-next" class="btn btn-gold btn-sm">Start Next Upgrade</button>
-          <button id="btn-auto-spt" class="btn btn-sm" title="Queue shortest available upgrades across builders">Auto: Quickest</button>
-          <button id="btn-auto-lpt" class="btn btn-sm" title="Queue longest available upgrades across builders">Auto: Longest</button>
+          <button id="btn-auto-spt" class="btn btn-sm" title="Plan all remaining current TH/BH upgrades shortest-first (walls ignored, Town Hall last, respects builder priorities)">Auto: Quickest</button>
+          <button id="btn-auto-lpt" class="btn btn-sm" title="Plan all remaining current TH/BH upgrades longest-first (walls ignored, Town Hall last, respects builder priorities)">Auto: Longest</button>
           <button id="btn-auto-offense" class="btn btn-sm" title="Queue heroes and offense upgrades">Auto: Offense</button>
           <button id="btn-plan-clear" class="btn btn-danger btn-sm">Clear All</button>
         </div>
@@ -1691,6 +1740,7 @@
         </div>
         <select id="slot-add-cat" class="select-ctrl" aria-label="Category filter"></select>
         <select id="slot-add-sort" class="select-ctrl" aria-label="Sort candidates">
+          <option value="priority">Priority Order</option>
           <option value="time_asc">Shortest First</option>
           <option value="time_desc">Longest First</option>
           <option value="cost_asc">Lowest Cost</option>
@@ -1702,6 +1752,29 @@
     <div class="modal-foot" style="justify-content:space-between;">
       <button id="btn-slot-add-open-timeline" class="btn btn-ghost">View Full Timeline &rarr;</button>
       <button class="btn btn-gold" data-close="modal-slot-add">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- BUILDER PRIORITIES MODAL -->
+<div class="overlay" id="modal-slot-priority" role="dialog" aria-modal="true" aria-labelledby="prio-title">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <div>
+        <h2 id="prio-title">Builder Priorities</h2>
+        <div id="prio-subtitle" style="font-size:11.5px;color:var(--text-3);"></div>
+      </div>
+      <button class="btn btn-ghost btn-icon" data-close="modal-slot-priority" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:12px;">
+        Drag order using arrows to rank what this builder prefers first. Used in <strong>+ Add Plan</strong> and <strong>Auto: Quickest / Longest</strong>.
+      </div>
+      <div id="prio-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+    <div class="modal-foot" style="justify-content:space-between;">
+      <button id="btn-prio-reset" class="btn btn-ghost btn-sm">Reset Default</button>
+      <button class="btn btn-gold" data-close="modal-slot-priority">Done</button>
     </div>
   </div>
 </div>
@@ -1901,6 +1974,7 @@
         sleepEnabled: true,
         sleepStart: '23:00',
         sleepEnd: '07:00',
+        slotPriorities: {},
       },
       wikiSyncedAt: null,
       filters: {
@@ -1923,11 +1997,15 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return def;
       const saved = JSON.parse(raw);
+      const mergedSettings = { ...def.settings, ...(saved.settings || {}) };
+      if (!mergedSettings.slotPriorities || typeof mergedSettings.slotPriorities !== 'object') {
+        mergedSettings.slotPriorities = {};
+      }
       return {
         ...def,
         ...saved,
         village: { ...def.village, ...(saved.village || {}) },
-        settings: { ...def.settings, ...(saved.settings || {}) },
+        settings: mergedSettings,
         filters: { ...def.filters, ...(saved.filters || {}) },
         timers: Array.isArray(saved.timers) ? saved.timers : [],
         plan: Array.isArray(saved.plan) ? saved.plan : [],
@@ -1944,6 +2022,64 @@
     } catch (e) {
       console.warn('localStorage save failed', e);
     }
+  }
+
+  // Per-builder item priority groups (Home Village & Builder Base)
+  const PRIORITY_GROUPS_META = {
+    heroes:    { label: 'Heroes',    short: 'Heroes' },
+    defenses:  { label: 'Defenses',  short: 'Def' },
+    resources: { label: 'Resources', short: 'Res' },
+    army:      { label: 'Army',      short: 'Army' },
+    traps:     { label: 'Traps',     short: 'Traps' },
+  };
+  const DEFAULT_BUILDER_PRIORITY = ['heroes', 'defenses', 'resources', 'army', 'traps'];
+  const RESOURCE_NAMES = new Set([
+    'Gold Mine', 'Elixir Collector', 'Dark Elixir Drill',
+    'Gold Storage', 'Elixir Storage', 'Dark Elixir Storage',
+    'Gem Mine',
+  ]);
+  const ARMY_NAMES = new Set([
+    'Army Camp', 'Barracks', 'Dark Barracks', 'Laboratory',
+    'Spell Factory', 'Dark Spell Factory', 'Workshop',
+    'Clan Castle', 'Hero Hall', 'Blacksmith', 'Pet House',
+    'Squad Barracks', 'Crafting Station', 'Guardian Shrine',
+    'Star Laboratory', 'Builder Barracks', 'Clock Tower',
+    'Healing Hut', 'Reinforcement Camp', "O.T.T.O's Outpost",
+    'B.O.B Control', "B.O.T.O's Shack",
+  ]);
+  const HERO_BUILDING_NAMES = new Set(['Battle Machine', 'Battle Copter']);
+
+  function getPriorityGroup(cat, name) {
+    if (cat === 'heroes' || cat === 'guardians' || HERO_BUILDING_NAMES.has(name)) return 'heroes';
+    if (cat === 'traps' || cat === 'bb_traps') return 'traps';
+    if (RESOURCE_NAMES.has(name)) return 'resources';
+    if (ARMY_NAMES.has(name) || cat === 'troops' || cat === 'spells' || cat === 'squads' || cat === 'pets' || cat === 'bb_troops') return 'army';
+    return 'defenses';
+  }
+  function slotPrioKey(slotKey, base = state.mode) {
+    return `${base}:${slotKey}`;
+  }
+  function getSlotPriorityOrder(slotKey, base = state.mode) {
+    const map = state.settings.slotPriorities || {};
+    const saved = map[slotPrioKey(slotKey, base)];
+    if (!Array.isArray(saved) || !saved.length) return DEFAULT_BUILDER_PRIORITY.slice();
+    const cleaned = saved.filter(g => PRIORITY_GROUPS_META[g]);
+    for (const g of DEFAULT_BUILDER_PRIORITY) {
+      if (!cleaned.includes(g)) cleaned.push(g);
+    }
+    return cleaned;
+  }
+  function isCustomSlotPriority(slotKey, base = state.mode) {
+    const map = state.settings.slotPriorities || {};
+    return Array.isArray(map[slotPrioKey(slotKey, base)]) && map[slotPrioKey(slotKey, base)].length > 0;
+  }
+  function getSlotPriorityRank(slotKey, group, base = state.mode) {
+    const ord = getSlotPriorityOrder(slotKey, base);
+    const idx = ord.indexOf(group);
+    return idx >= 0 ? idx : ord.length;
+  }
+  function fmtSlotPriorityShort(slotKey, base = state.mode) {
+    return getSlotPriorityOrder(slotKey, base).slice(0, 3).map(g => PRIORITY_GROUPS_META[g].short).join(' › ');
   }
 
   // Formatting utilities (always full exact integer with commas — no K/M/B abbreviation)
@@ -3210,30 +3346,165 @@
     toast(`Cleared ${slotLabel(slotKey)} queue`, 'gold');
   }
 
-  // Auto-Planner presets (distributes evenly onto earliest-finishing slots!)
+  // Auto-Planner presets:
+  // - spt / lpt plan ALL remaining upgrade levels for current TH/BH (walls ignored, Town Hall / Builder Hall strictly last, respects per-builder priorities)
+  // - offense plans offense/hero next-level upgrades (walls ignored)
   function autoPopulatePlan(strategy) {
+    const base = state.mode;
     const upg = computeUpgradeData();
-    let candidates = upg.nextList.filter(r => !r.isWall && !state.plan.some(p => p.base === state.mode && p.uid === r.uid && p.toLvl === r.toLvl));
-    if (strategy === 'spt') {
-      candidates.sort((a, b) => a.secs - b.secs);
-    } else if (strategy === 'lpt') {
-      candidates.sort((a, b) => b.secs - a.secs);
-    } else if (strategy === 'offense') {
-      const offenseNames = new Set(['Army Camp','Laboratory','Clan Castle','Spell Factory','Dark Spell Factory','Barracks','Dark Barracks','Workshop','Pet House','Blacksmith','Hero Hall','Squad Barracks']);
-      candidates = candidates.filter(r => r.cat === 'heroes' || offenseNames.has(r.name) || r.cat === 'troops' || r.cat === 'spells' || r.cat === 'pets');
-      candidates.sort((a, b) => (a.cat === 'heroes' ? -1 : 0) - (b.cat === 'heroes' ? -1 : 0) || a.secs - b.secs);
+    const isHallItem = r => r.name === 'Town Hall' || r.name === 'Builder Hall';
+
+    const existingKeys = new Set(
+      state.plan.filter(p => p.base === base).map(p => `${p.uid}:${p.toLvl}`)
+    );
+    const activeKeys = new Set(
+      state.timers.filter(t => t.base === base).map(t => `${t.uid}:${t.toLvl}`)
+    );
+
+    // Seed simulated finish times per slot from existing timelines
+    const timelines = buildSlotTimelines(base);
+    const slotFinish = {};
+    const slotKeysByLane = { builder: [], lab: [], pet: [] };
+    for (const tl of timelines) {
+      slotFinish[tl.slotKey] = tl.finishAt;
+      if (slotKeysByLane[tl.lane]) slotKeysByLane[tl.lane].push(tl.slotKey);
     }
-    const picks = candidates.slice(0, 8);
-    if (!picks.length) {
-      toast('No matching unplanned upgrades available', 'gold');
+
+    const bCap = getBuilderCap(base);
+    const ensureLaneSlots = lane => {
+      if (!slotKeysByLane[lane] || !slotKeysByLane[lane].length) {
+        const fallback = lane === 'builder'
+          ? Array.from({ length: bCap }, (_, i) => `builder:${i + 1}`)
+          : [`${lane}:1`];
+        slotKeysByLane[lane] = fallback;
+        for (const k of fallback) if (slotFinish[k] == null) slotFinish[k] = Date.now();
+      }
+      return slotKeysByLane[lane];
+    };
+
+    const pickSlotForRec = rec => {
+      const lane = getLaneForCatBase(rec.cat, base);
+      const slots = ensureLaneSlots(lane);
+      // Prefer normal (non-extra) slots unless all slots in the lane are extra
+      const normalSlots = lane === 'builder' ? slots.filter(k => Number(k.split(':')[1] || 1) <= bCap) : slots;
+      const pool = normalSlots.length ? normalSlots : slots;
+      if (lane !== 'builder' || isHallItem(rec)) {
+        return pool.reduce((best, k) => (slotFinish[k] < slotFinish[best] ? k : best), pool[0]);
+      }
+      const grp = getPriorityGroup(rec.cat, rec.name);
+      return pool.reduce((best, k) => {
+        const rBest = getSlotPriorityRank(best, grp, base);
+        const rCur = getSlotPriorityRank(k, grp, base);
+        if (rCur !== rBest) return rCur < rBest ? k : best;
+        return slotFinish[k] < slotFinish[best] ? k : best;
+      }, pool[0]);
+    };
+
+    const pushPlanRec = (rec, slotKey) => {
+      const dur = rec.isWall ? 0 : Math.max(1, applyPass(rec.baseSec || 0));
+      state.plan.push({
+        id: uid(),
+        base,
+        uid: rec.uid,
+        cat: rec.cat,
+        name: rec.name,
+        copyIdx: rec.copyIdx,
+        fromLvl: rec.fromLvl,
+        toLvl: rec.toLvl,
+        lane: rec.lane || getDisplayLane(rec.cat),
+        slotKey,
+        baseSec: rec.baseSec,
+        cost: rec.unitCost ?? rec.cost ?? 0,
+        res: rec.res || 'G',
+        isWall: !!rec.isWall,
+        customSec: null,
+        customCost: null,
+        note: '',
+      });
+      slotFinish[slotKey] = (slotFinish[slotKey] || Date.now()) + dur * 1000;
+      existingKeys.add(`${rec.uid}:${rec.toLvl}`);
+    };
+
+    let addedCount = 0;
+    let hallQueued = false;
+
+    if (strategy === 'offense') {
+      const offenseNames = new Set(['Army Camp','Laboratory','Clan Castle','Spell Factory','Dark Spell Factory','Barracks','Dark Barracks','Workshop','Pet House','Blacksmith','Hero Hall','Squad Barracks','Star Laboratory','Builder Barracks','Clock Tower','Healing Hut']);
+      const picks = upg.nextList
+        .filter(r => !r.isWall && !isHallItem(r) && !existingKeys.has(`${r.uid}:${r.toLvl}`) && !activeKeys.has(`${r.uid}:${r.toLvl}`))
+        .filter(r => r.cat === 'heroes' || offenseNames.has(r.name) || r.cat === 'troops' || r.cat === 'spells' || r.cat === 'pets' || r.cat === 'bb_troops')
+        .sort((a, b) => (a.cat === 'heroes' ? -1 : 0) - (b.cat === 'heroes' ? -1 : 0) || (a.unitSec ?? a.secs) - (b.unitSec ?? b.secs))
+        .slice(0, 8);
+      if (!picks.length) {
+        toast('No matching unplanned offense upgrades available', 'gold');
+        return;
+      }
+      for (const rec of picks) {
+        pushPlanRec(rec, pickSlotForRec(rec));
+        addedCount++;
+      }
+    } else {
+      // Full TH/BH auto-plan (spt = shortest first, lpt = longest first)
+      const pendingByUid = new Map();
+      const hallItems = [];
+      for (const r of upg.allList) {
+        if (r.isWall) continue;
+        const key = `${r.uid}:${r.toLvl}`;
+        if (existingKeys.has(key) || activeKeys.has(key)) continue;
+        if (isHallItem(r)) {
+          hallItems.push(r);
+          continue;
+        }
+        if (!pendingByUid.has(r.uid)) pendingByUid.set(r.uid, []);
+        pendingByUid.get(r.uid).push(r);
+      }
+
+      const ready = [];
+      for (const list of pendingByUid.values()) {
+        list.sort((a, b) => a.toLvl - b.toLvl);
+        ready.push(list.shift());
+      }
+
+      const isLongest = strategy === 'lpt';
+      const cmp = (a, b) => {
+        const da = a.unitSec ?? a.secs ?? 0;
+        const db = b.unitSec ?? b.secs ?? 0;
+        if (da !== db) return isLongest ? db - da : da - db;
+        return a.name.localeCompare(b.name) || a.toLvl - b.toLvl;
+      };
+
+      while (ready.length > 0) {
+        ready.sort(cmp);
+        const rec = ready.shift();
+        const slotKey = pickSlotForRec(rec);
+        pushPlanRec(rec, slotKey);
+        addedCount++;
+        const rest = pendingByUid.get(rec.uid);
+        if (rest && rest.length > 0) {
+          ready.push(rest.shift());
+        }
+      }
+
+      // Always queue Town Hall / Builder Hall strictly last
+      hallItems.sort((a, b) => a.toLvl - b.toLvl);
+      for (const rec of hallItems) {
+        pushPlanRec(rec, pickSlotForRec(rec));
+        addedCount++;
+        hallQueued = true;
+      }
+    }
+
+    if (!addedCount) {
+      toast('All available non-wall upgrades are already planned!', 'gold');
       return;
-    }
-    for (const rec of picks) {
-      addToPlan(rec, null, true);
     }
     saveState();
     renderAll();
-    toast(`Auto-scheduled ${picks.length} upgrade${picks.length === 1 ? '' : 's'} across slots`, 'ok');
+    const hallTag = base === 'bb' ? 'BH' : 'TH';
+    const note = strategy === 'offense'
+      ? `Auto-scheduled ${addedCount} offense upgrade${addedCount === 1 ? '' : 's'}`
+      : `Planned all ${addedCount} upgrade${addedCount === 1 ? '' : 's'} (walls skipped${hallQueued ? `, ${hallTag} upgrade last` : ''})`;
+    toast(note, 'ok');
   }
 
   // Aggregate summary across all slot timelines (backward-compatible helper)
@@ -3262,6 +3533,35 @@
     return { scheduled, timelines, builderSec, labSec, petSec, resSum, overallEnd, builderEnd };
   }
 
+  // --- Builder Priorities Modal ---
+  let activePrioSlotKey = null;
+  function openSlotPriorityModal(slotKey) {
+    activePrioSlotKey = slotKey;
+    document.getElementById('prio-title').textContent = `${slotLabel(slotKey, state.mode)} Priorities`;
+    document.getElementById('prio-subtitle').textContent = `${state.mode === 'bb' ? 'Builder Base' : 'Home Village'} · Applied in + Add Plan & Auto-plan`;
+    renderSlotPriorityModal();
+    openOverlay('modal-slot-priority');
+  }
+  function renderSlotPriorityModal() {
+    if (!activePrioSlotKey) return;
+    const order = getSlotPriorityOrder(activePrioSlotKey, state.mode);
+    document.getElementById('prio-list').innerHTML = order.map((grp, idx) => {
+      const meta = PRIORITY_GROUPS_META[grp];
+      return `
+        <div class="prio-row">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span class="prio-rank">${idx + 1}</span>
+            <span class="prio-chip ${esc(grp)}" style="font-size:11px;padding:2px 8px;">${esc(meta.label)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <button type="button" class="btn btn-xs" data-prio-move="up" data-grp="${esc(grp)}" ${idx === 0 ? 'disabled' : ''} title="Move higher priority">&uarr;</button>
+            <button type="button" class="btn btn-xs" data-prio-move="down" data-grp="${esc(grp)}" ${idx === order.length - 1 ? 'disabled' : ''} title="Move lower priority">&darr;</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
   // --- Add-to-Slot-Plan Modal ---
   let activeSlotAddKey = null;
   function openSlotAddModal(slotKey) {
@@ -3272,6 +3572,7 @@
     const laneCats = Object.entries(CAT_META).filter(([k, m]) => m.base === state.mode && getLaneForCatBase(k, state.mode) === lane);
     catSel.innerHTML = `<option value="all">All (${lane === 'lab' ? 'Lab' : lane === 'pet' ? 'Pets' : 'Builder'})</option>` +
       laneCats.map(([k, m]) => `<option value="${k}">${esc(m.label)}</option>`).join('');
+    document.getElementById('slot-add-sort').value = lane === 'builder' ? 'priority' : 'time_asc';
     document.getElementById('slot-add-search').value = '';
     renderSlotAddModal();
     openOverlay('modal-slot-add');
@@ -3290,12 +3591,16 @@
     document.getElementById('slot-add-subtitle').textContent = tl.items.length
       ? `${tl.items.length} item${tl.items.length === 1 ? '' : 's'} currently queued in this slot`
       : 'Queue your next upgrade(s) for this slot';
+    const prioBanner = tl.lane === 'builder'
+      ? `<div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--text-3);padding-top:4px;border-top:1px solid rgba(255,255,255,0.06);"><span>Priorities: <strong style="color:var(--text-2);">${esc(getSlotPriorityOrder(tl.slotKey, state.mode).map(g => PRIORITY_GROUPS_META[g].short).join(' › '))}</strong></span><button type="button" class="btn btn-xs" data-open-prio="${esc(tl.slotKey)}">Edit Priorities</button></div>`
+      : '';
     const sleepBanner = state.settings.sleepEnabled && parseHHMM(state.settings.sleepStart, 23 * 60) !== parseHHMM(state.settings.sleepEnd, 7 * 60)
       ? `<div style="width:100%;font-size:11px;color:var(--text-3);padding-top:4px;border-top:1px solid rgba(255,255,255,0.06);">Sleep window: <strong style="color:var(--text-2);">${esc(fmtHHMM12(state.settings.sleepStart))} – ${esc(fmtHHMM12(state.settings.sleepEnd))}</strong> &middot; Items finishing awake appear first</div>`
       : '';
     document.getElementById('slot-add-context').innerHTML = `
       <div>${ongoingTxt}</div>
       <div>Next item starts: <strong>${esc(fmtDateTime(tl.nextStartAt))}</strong></div>
+      ${prioBanner}
       ${sleepBanner}
     `;
 
@@ -3323,8 +3628,18 @@
       }
     }
 
+    const prioOrder = getSlotPriorityOrder(tl.slotKey, state.mode);
+    const rankOf = r => {
+      const idx = prioOrder.indexOf(getPriorityGroup(r.cat, r.name));
+      return idx >= 0 ? idx : prioOrder.length;
+    };
     const baseCmp = (a, b) => {
-      if (sort === 'time_asc') return a.secs - b.secs || a.name.localeCompare(b.name);
+      if (sort === 'priority' && tl.lane === 'builder') {
+        const ra = rankOf(a), rb = rankOf(b);
+        if (ra !== rb) return ra - rb;
+        return a.secs - b.secs || a.name.localeCompare(b.name);
+      }
+      if (sort === 'time_asc' || sort === 'priority') return a.secs - b.secs || a.name.localeCompare(b.name);
       if (sort === 'time_desc') return b.secs - a.secs || a.name.localeCompare(b.name);
       if (sort === 'cost_asc') return a.cost - b.cost || a.secs - b.secs;
       if (sort === 'name') return a.name.localeCompare(b.name) || a.fromLvl - b.fromLvl;
@@ -3334,7 +3649,8 @@
     let rows = [...candidateMap.values()].map(r => {
       const estEnd = tl.nextStartAt + applyPass(r.baseSec || 0) * 1000;
       const sleepInfo = getSleepFinishInfo(estEnd, tl.nextStartAt);
-      return { r, estEnd, sleepInfo };
+      const grp = tl.lane === 'builder' ? getPriorityGroup(r.cat, r.name) : null;
+      return { r, estEnd, sleepInfo, grp };
     });
     rows.sort((a, b) => {
       const sa = a.sleepInfo && a.sleepInfo.conflict ? 1 : 0;
@@ -3356,7 +3672,7 @@
     const visible = rows.slice(0, 80);
     let shownSleepDivider = false;
     const htmlParts = [];
-    for (const { r, estEnd, sleepInfo } of visible) {
+    for (const { r, estEnd, sleepInfo, grp } of visible) {
       const isConflict = !!(sleepInfo && sleepInfo.conflict);
       if (isConflict && !shownSleepDivider) {
         shownSleepDivider = true;
@@ -3371,6 +3687,9 @@
       const sleepBadge = sleepInfo
         ? `<span class="sleep-pill ${isConflict ? 'conflict' : 'awake'}">${esc(sleepInfo.label)}</span>`
         : '';
+      const prioBadge = grp && PRIORITY_GROUPS_META[grp]
+        ? `<span class="prio-chip ${esc(grp)}" title="Priority #${prioOrder.indexOf(grp) + 1} for ${esc(label)}">#${prioOrder.indexOf(grp) + 1} ${esc(PRIORITY_GROUPS_META[grp].label)}</span>`
+        : '';
       htmlParts.push(`
         <div class="row-item ${isConflict ? 'sleep-conflict' : ''}">
           ${itemArtHtml(r.item, 'sm', r.name)}
@@ -3378,6 +3697,7 @@
             <div class="row-title" style="cursor:default;">
               ${esc(r.name)}${r.copyIdx > 1 ? ` #${r.copyIdx}` : ''}
               <span class="lvl-badge up">Lv ${r.fromLvl} &rarr; ${r.toLvl}</span>
+              ${prioBadge}
               ${sleepBadge}
               ${alreadyHasEarlier ? `<span class="lvl-badge">Next after queued</span>` : ''}
             </div>
@@ -3847,6 +4167,12 @@
       unitCost: r.unitCost ?? r.cost, res: r.res, lane: r.lane, isWall: !!r.isWall
     }));
     const qtyLabel = r.cnt > 1 ? ` &times;${r.cnt}` : (r.copyIdx > 1 ? ` #${r.copyIdx}` : '');
+    const hallPrefix = state.mode === 'bb' ? 'BH' : 'TH';
+    const hallLvl = curHallLevel();
+    const isHall = r.name === 'Town Hall' || r.name === 'Builder Hall';
+    const maxBadge = r.maxLvl
+      ? `<span class="lvl-badge" style="color:var(--text-2);" title="${isHall ? 'Upgrades hall level' : `Max level allowed at ${hallPrefix}${hallLvl}`}">${isHall ? `Next ${hallPrefix}${r.toLvl}` : `${hallPrefix}${hallLvl} Max ${r.maxLvl}`}</span>`
+      : '';
     return `
       <div class="row-item">
         ${itemArtHtml(r.item, compact ? 'sm' : '', r.name)}
@@ -3854,6 +4180,7 @@
           <div class="row-title" data-detail-cat="${esc(r.cat)}" data-detail-name="${esc(r.name)}" data-detail-uid="${esc(r.uid)}">
             ${esc(r.name)}${qtyLabel}
             <span class="lvl-badge up">Lv ${r.fromLvl} &rarr; ${r.toLvl}</span>
+            ${maxBadge}
             <span class="lane-pill ${esc(r.lane)}">${esc(r.lane)}</span>
             ${r.fromLvl === 0 ? '<span class="lvl-badge" style="color:var(--emerald);border-color:rgba(46,194,126,.3);">NEW</span>' : ''}
           </div>
@@ -3906,13 +4233,15 @@
     }
 
     if (status === 'upgrading') {
+      const hallPrefix = state.mode === 'bb' ? 'BH' : 'TH';
+      const hallLvl = curHallLevel();
       const items = upg.upgradingList.filter(r => (cat === 'all' || r.cat === cat) && (!q || r.name.toLowerCase().includes(q)));
       noteEl.textContent = `${items.length} upgrade${items.length === 1 ? '' : 's'} currently in progress.`;
       listEl.innerHTML = items.length ? items.map(r => `
         <div class="row-item">
           ${itemArtHtml(r.item, '', r.name)}
           <div class="row-main">
-            <div class="row-title" data-detail-cat="${esc(r.cat)}" data-detail-name="${esc(r.name)}" data-detail-uid="${esc(r.uid)}">${esc(r.name)}${r.copyIdx > 1 ? ` #${r.copyIdx}` : ''} <span class="lvl-badge up">Lv ${r.fromLvl} &rarr; ${r.toLvl}</span></div>
+            <div class="row-title" data-detail-cat="${esc(r.cat)}" data-detail-name="${esc(r.name)}" data-detail-uid="${esc(r.uid)}">${esc(r.name)}${r.copyIdx > 1 ? ` #${r.copyIdx}` : ''} <span class="lvl-badge up">Lv ${r.fromLvl} &rarr; ${r.toLvl}</span>${r.maxLvl ? ` <span class="lvl-badge" style="color:var(--text-2);">${hallPrefix}${hallLvl} Max ${r.maxLvl}</span>` : ''}</div>
             <div class="row-sub"><span>Ends ${fmtClock(r.timer.endsAt)}</span></div>
           </div>
           <div class="row-right">
@@ -3981,7 +4310,7 @@
     const wrapW = (wrapEl && wrapEl.clientWidth > 0)
       ? wrapEl.clientWidth
       : Math.min(1232, Math.max(320, window.innerWidth - 32));
-    const labelW = window.innerWidth <= 640 ? 104 : 144;
+    const labelW = window.innerWidth <= 640 ? 116 : 144;
     const availW = Math.max(200, wrapW - labelW - 2);
 
     const lastFinishMs = Math.max(now, ...timelines.map(tl => tl.finishAt));
@@ -3993,11 +4322,13 @@
       : Math.max(minWindowHours, planSpanHours + 2);
     const maxEnd = now + totalHours * 3600000;
     const pxPerHour = isFit ? (availW / totalHours) : (availW / windowHours);
-    const canvasW = isFit ? availW : Math.max(availW, Math.round(totalHours * pxPerHour));
+    const rawCanvasW = isFit ? availW : Math.max(availW, Math.round(totalHours * pxPerHour));
+    // Extra trailing room on scrollable canvas so the end-of-row + button is never clipped
+    const canvasW = isFit ? availW : rawCanvasW + 44;
 
     // Pick smallest round tick step so labels never collide
-    const stepChoices = [2, 3, 4, 6, 12, 24, 48, 72, 168];
-    const stepHours = stepChoices.find(h => h * pxPerHour >= 76) || 168;
+    const stepChoices = [2, 3, 4, 6, 12, 24, 48, 72, 168, 336];
+    const stepHours = stepChoices.find(h => h * pxPerHour >= 76) || 336;
 
     let ticksHtml = `<span class="gantt-tick now-tick" style="left:0px;">Now</span>`;
     let gridHtml = `<div class="gantt-gridline now-line" style="left:0px;"></div>`;
@@ -4014,7 +4345,7 @@
       firstTick.setHours(nextHr, 0, 0, 0);
     }
 
-    for (let ts = firstTick.getTime(), guard = 0; ts < maxEnd && guard < 200; ts += stepMs, guard++) {
+    for (let ts = firstTick.getTime(), guard = 0; ts < maxEnd && guard < 1200; ts += stepMs, guard++) {
       const x = Math.round(((ts - now) / 3600000) * pxPerHour);
       if (x < 6 || x > canvasW - 8) continue;
       const d = new Date(ts);
@@ -4039,7 +4370,7 @@
       const dayCursor = new Date(now);
       dayCursor.setHours(0, 0, 0, 0);
       dayCursor.setDate(dayCursor.getDate() - 1);
-      for (let guard = 0; dayCursor.getTime() <= maxEnd + 86400000 && guard < 120; guard++) {
+      for (let guard = 0; dayCursor.getTime() <= maxEnd + 86400000 && guard < 400; guard++) {
         const bStart = new Date(dayCursor);
         bStart.setHours(Math.floor(sMins / 60), sMins % 60, 0, 0);
         const bEnd = new Date(dayCursor);
@@ -4060,27 +4391,39 @@
       const statusTxt = tl.timer ? `Ends ${fmtAxisDate(tl.finishAt)}` : tl.items.length ? `${tl.items.length} queued` : 'Idle';
       return `
         <div class="gantt-label-cell">
-          <div class="gantt-label" title="${esc(tl.label)}">${esc(tl.label)}</div>
-          <small class="gantt-label-sub" title="${esc(statusTxt)}">${esc(statusTxt)}</small>
+          <div class="gantt-label-row">
+            <div class="gantt-label-text">
+              <div class="gantt-label" title="${esc(tl.label)}">${esc(tl.label)}</div>
+              <small class="gantt-label-sub" title="${esc(statusTxt)}">${esc(statusTxt)}</small>
+            </div>
+            <button type="button" class="gantt-lbl-add" data-open-slot-add="${esc(tl.slotKey)}" title="Add plan to ${esc(tl.label)}" aria-label="Add plan to ${esc(tl.label)}">+</button>
+          </div>
         </div>
       `;
     }).join('');
 
+    const minBarPx = isFit ? 2 : 10;
     const tracksHtml = timelines.map(tl => {
       let bars = '';
+      let maxRightPx = 0;
       if (tl.timer) {
         const end = Math.max(now, tl.timer.endsAt);
-        const wPx = Math.max(10, Math.round(((end - now) / 3600000) * pxPerHour));
+        const wPx = Math.max(minBarPx, Math.round(((end - now) / 3600000) * pxPerHour));
+        const clampedW = Math.min(canvasW - 4, wPx);
         const tip = `${tl.timer.name} Lv ${tl.timer.fromLvl}→${tl.timer.toLvl} (Ongoing)\nEnds: ${fmtDateTime(tl.timer.endsAt)}`;
-        bars += `<div class="gantt-bar ongoing" style="left:0px;width:${Math.min(canvasW, wPx)}px;" title="${esc(tip)}" data-detail-cat="${esc(tl.timer.cat)}" data-detail-name="${esc(tl.timer.name)}" data-detail-uid="${esc(tl.timer.uid)}">${esc(tl.timer.name)} ${tl.timer.fromLvl}&rarr;${tl.timer.toLvl}</div>`;
+        bars += `<div class="gantt-bar ongoing" style="left:0px;width:${clampedW}px;" title="${esc(tip)}" data-detail-cat="${esc(tl.timer.cat)}" data-detail-name="${esc(tl.timer.name)}" data-detail-uid="${esc(tl.timer.uid)}">${esc(tl.timer.name)} ${tl.timer.fromLvl}&rarr;${tl.timer.toLvl}</div>`;
+        maxRightPx = Math.max(maxRightPx, clampedW);
       }
       for (const p of tl.items) {
         const leftPx = Math.max(0, Math.round(((p.startAt - now) / 3600000) * pxPerHour));
-        const wPx = Math.max(p.isWall ? 6 : 10, Math.round(((p.endAt - p.startAt) / 3600000) * pxPerHour));
-        const clampedW = Math.max(4, Math.min(canvasW - leftPx, wPx));
+        const wPx = Math.max(p.isWall ? 2 : minBarPx, Math.round(((p.endAt - p.startAt) / 3600000) * pxPerHour));
+        const clampedW = Math.max(2, Math.min(canvasW - leftPx, wPx));
         const tip = `${p.name} Lv ${p.fromLvl}→${p.toLvl}\nStart: ${fmtDateTime(p.startAt)}\nDone: ${fmtDateTime(p.endAt)}\n${fmtDur(p.dur)} · ${fmtNum(p.effCost)} ${resLabel(p.res)}${p.note ? `\nNote: ${p.note}` : ''}`;
         bars += `<div class="gantt-bar planned ${esc(tl.lane)}" style="left:${leftPx}px;width:${clampedW}px;" title="${esc(tip)}" data-edit-plan="${esc(p.id)}">${esc(p.name)} ${p.fromLvl}&rarr;${p.toLvl}</div>`;
+        maxRightPx = Math.max(maxRightPx, leftPx + clampedW);
       }
+      const addLeft = Math.min(canvasW - 34, maxRightPx + 8);
+      bars += `<button type="button" class="gantt-add-btn" style="left:${addLeft}px;" data-open-slot-add="${esc(tl.slotKey)}" title="Add upgrade to ${esc(tl.label)} plan" aria-label="Add upgrade to ${esc(tl.label)}">+</button>`;
       return `<div class="gantt-track">${bars}</div>`;
     }).join('');
 
@@ -4332,9 +4675,13 @@
                 <span>${esc(tl.label)}</span>
                 <span class="tl-status-pill ${statusCls}">${esc(statusTxt)}</span>
               </div>
-              <div class="tl-lane-meta">${metaLine}</div>
+              <div class="tl-lane-meta">
+                ${metaLine}
+                ${tl.lane === 'builder' && isCustomSlotPriority(tl.slotKey, state.mode) ? `<span>&middot;</span><span style="color:var(--gold);font-size:11px;">Priority: ${esc(fmtSlotPriorityShort(tl.slotKey, state.mode))}</span>` : ''}
+              </div>
             </div>
             <div class="tl-lane-actions">
+              ${tl.lane === 'builder' ? `<button class="btn btn-xs" data-open-prio="${esc(tl.slotKey)}" title="Set item priority order for ${esc(tl.label)}">Priorities</button>` : ''}
               ${showScrollBtns ? `<button class="btn btn-ghost btn-xs tl-scroll-btn" data-tl-scroll="left" data-slot="${esc(tl.slotKey)}" title="Scroll timeline left" aria-label="Scroll ${esc(tl.label)} left">&lsaquo;</button><button class="btn btn-ghost btn-xs tl-scroll-btn" data-tl-scroll="right" data-slot="${esc(tl.slotKey)}" title="Scroll timeline right" aria-label="Scroll ${esc(tl.label)} right">&rsaquo;</button>` : ''}
               <button class="btn btn-gold btn-xs" data-open-slot-add="${esc(tl.slotKey)}">+ Add Plan</button>
               ${tl.items.length ? `<button class="btn btn-danger btn-xs" data-clear-slot="${esc(tl.slotKey)}" title="Clear this slot's queue">Clear</button>` : ''}
@@ -5008,6 +5355,39 @@
 
     const openSlotBtn = e.target.closest('[data-open-slot-add]');
     if (openSlotBtn) { openSlotAddModal(openSlotBtn.dataset.openSlotAdd); return; }
+
+    const openPrioBtn = e.target.closest('[data-open-prio]');
+    if (openPrioBtn) { openSlotPriorityModal(openPrioBtn.dataset.openPrio); return; }
+
+    const prioMoveBtn = e.target.closest('[data-prio-move]');
+    if (prioMoveBtn && activePrioSlotKey) {
+      const order = getSlotPriorityOrder(activePrioSlotKey, state.mode);
+      const grp = prioMoveBtn.dataset.grp;
+      const idx = order.indexOf(grp);
+      if (idx >= 0) {
+        const swap = prioMoveBtn.dataset.prioMove === 'up' ? idx - 1 : idx + 1;
+        if (swap >= 0 && swap < order.length) {
+          [order[idx], order[swap]] = [order[swap], order[idx]];
+          if (!state.settings.slotPriorities) state.settings.slotPriorities = {};
+          state.settings.slotPriorities[slotPrioKey(activePrioSlotKey, state.mode)] = order;
+          saveState();
+          renderSlotPriorityModal();
+          if (state.tab === 'planner') renderPlannerView();
+          if (activeSlotAddKey && document.getElementById('modal-slot-add').classList.contains('open')) renderSlotAddModal();
+        }
+      }
+      return;
+    }
+
+    if (e.target.closest('#btn-prio-reset') && activePrioSlotKey) {
+      if (state.settings.slotPriorities) delete state.settings.slotPriorities[slotPrioKey(activePrioSlotKey, state.mode)];
+      saveState();
+      renderSlotPriorityModal();
+      if (state.tab === 'planner') renderPlannerView();
+      if (activeSlotAddKey && document.getElementById('modal-slot-add').classList.contains('open')) renderSlotAddModal();
+      toast(`Reset ${slotLabel(activePrioSlotKey, state.mode)} priorities to default`, 'gold');
+      return;
+    }
 
     const slotAddBtn = e.target.closest('[data-slot-add-payload]');
     if (slotAddBtn) {
