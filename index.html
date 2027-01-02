@@ -963,51 +963,150 @@
   }
   .tl-add-tail-btn:hover { background: rgba(232,179,57,0.1); border-color: var(--gold); }
 
-  /* Gantt View */
+  /* Gantt View (sticky left labels + scalable horizontal scroll) */
   .gantt-wrap {
     background: var(--bg-elev);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
-    overflow-x: auto;
+    overflow: hidden;
+    max-width: 100%;
   }
-  .gantt-inner { min-width: 760px; }
-  .gantt-axis {
-    display: grid; grid-template-columns: 150px 1fr; gap: 12px;
-    padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+  .gantt-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
   }
-  .gantt-ticks { position: relative; height: 20px; }
+  .gantt-scale-controls {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .gantt-scale-pills {
+    display: inline-flex; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 7px; padding: 2px; gap: 2px;
+  }
+  .gantt-scale-pills button {
+    border: 0; background: transparent; color: var(--text-2);
+    font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+    padding: 4px 8px; border-radius: 5px; cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .gantt-scale-pills button:hover { color: var(--text); }
+  .gantt-scale-pills button.active { background: var(--gold); color: #161205; }
+  .gantt-zoom-btn {
+    width: 26px; height: 26px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 15px; line-height: 1; font-family: var(--font-mono);
+  }
+  .gantt-meta {
+    font-size: 11.5px; color: var(--text-2);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .gantt-meta strong { color: var(--text); }
+  .gantt-body {
+    display: flex; align-items: stretch; min-width: 0; max-width: 100%;
+  }
+  .gantt-labels-col {
+    flex: 0 0 144px; width: 144px;
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border);
+    z-index: 4;
+  }
+  .gantt-label-head {
+    height: 38px; padding: 0 12px;
+    display: flex; align-items: center;
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .gantt-label-cell {
+    height: 46px; padding: 0 12px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    min-width: 0;
+  }
+  .gantt-label-cell:last-child { border-bottom: 0; }
+  .gantt-label {
+    font-size: 12px; font-weight: 600; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .gantt-label-sub {
+    display: block; font-size: 10px; color: var(--text-3); font-weight: 400;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  .gantt-scroll-area {
+    flex: 1; min-width: 0;
+    overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.22) rgba(255,255,255,0.03);
+  }
+  .gantt-scroll-area::-webkit-scrollbar { height: 8px; }
+  .gantt-scroll-area::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+  .gantt-scroll-area::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
+  .gantt-scroll-area::-webkit-scrollbar-thumb:hover { background: rgba(232,179,57,0.55); }
+  .gantt-canvas { position: relative; }
+  .gantt-ticks {
+    position: relative; height: 38px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.015);
+  }
   .gantt-tick {
-    position: absolute; top: 0; transform: translateX(-50%);
-    font-size: 10.5px; font-family: var(--font-mono); color: var(--text-3); white-space: nowrap;
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    font-size: 10px; font-family: var(--font-mono); color: var(--text-3);
+    white-space: nowrap; line-height: 1.2; text-align: center;
   }
-  .gantt-tick:first-child { transform: none; }
-  .gantt-row {
-    display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center;
-    padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  .gantt-tick.now-tick { transform: translate(4px, -50%); color: #5ce0a0; font-weight: 700; }
+  .gantt-tick.day-tick { color: var(--text); font-weight: 700; }
+  .gantt-rows-stage { position: relative; }
+  .gantt-gridline {
+    position: absolute; top: 0; bottom: 0; width: 1px;
+    background: rgba(255,255,255,0.055);
+    pointer-events: none; z-index: 0;
   }
-  .gantt-row:last-child { border-bottom: 0; }
-  .gantt-label { font-size: 12px; font-weight: 600; color: var(--text); }
-  .gantt-label small { display: block; font-size: 10.5px; color: var(--text-3); font-weight: 400; }
+  .gantt-gridline.day { background: rgba(255,255,255,0.14); }
+  .gantt-gridline.now-line { width: 2px; background: rgba(46,194,126,0.75); z-index: 2; }
+  .gantt-sleep-band {
+    position: absolute; top: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.42);
+    border-left: 1px dashed rgba(148, 163, 184, 0.16);
+    border-right: 1px dashed rgba(148, 163, 184, 0.16);
+    pointer-events: none; z-index: 0;
+  }
   .gantt-track {
-    position: relative; height: 34px;
-    background: rgba(255,255,255,0.03);
-    border-radius: 7px; overflow: hidden;
+    position: relative; height: 46px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    z-index: 1;
   }
+  .gantt-track:last-child { border-bottom: 0; }
   .gantt-bar {
-    position: absolute; top: 3px; bottom: 3px; border-radius: 5px;
+    position: absolute; top: 7px; bottom: 7px; border-radius: 5px;
     padding: 0 7px;
     display: flex; align-items: center; gap: 4px;
     font-size: 10.5px; font-weight: 600; color: #0e1318;
     overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-    cursor: pointer; border: 1px solid rgba(0,0,0,0.28);
+    cursor: pointer; border: 1px solid rgba(0,0,0,0.3);
     transition: filter 0.12s;
+    z-index: 2;
   }
-  .gantt-bar:hover { filter: brightness(1.12); z-index: 3; }
+  .gantt-bar:hover { filter: brightness(1.12); z-index: 5; }
   .gantt-bar.ongoing { background: linear-gradient(90deg, #2ec27e, #48d695); }
   .gantt-bar.planned { background: linear-gradient(90deg, #e8b339, #f5c85b); }
   .gantt-bar.planned.lab { background: linear-gradient(90deg, #9d4edd, #c77dff); color: #f8f5ff; }
   .gantt-bar.planned.pet { background: linear-gradient(90deg, #252a34, #495061); color: #eef2f7; border-color: rgba(142,150,164,0.45); }
+  .gantt-legend {
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+    padding: 9px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 11px; color: var(--text-2);
+  }
+  @media (max-width: 640px) {
+    .gantt-labels-col { flex: 0 0 104px; width: 104px; }
+    .gantt-label-head, .gantt-label-cell { padding: 0 8px; }
+    .gantt-toolbar { padding: 8px 10px; gap: 8px; }
+  }
 
   /* Sleep-window preference indicators */
   .sleep-pill {
@@ -1813,6 +1912,7 @@
         wikiSearch: '',
         planLane: 'all',
         planView: 'timeline',
+        ganttScale: 3,
       },
     };
   }
@@ -3862,56 +3962,180 @@
   let dragPlanId = null;
   let focusTimelineSlot = null;
 
-  function renderGanttHtml(timelines) {
+  const GANTT_ZOOM_STEPS = [0.5, 1, 2, 3, 5, 7, 10, 14, 21, 30];
+
+  function fmtGanttScaleLabel(scale) {
+    if (scale === 'fit') return 'Fit all';
+    const d = Number(scale) || 3;
+    if (d < 1) return `${Math.round(d * 24)}h / view`;
+    return `${d}d / view`;
+  }
+
+  function renderGanttHtml(timelines, wrapEl) {
     const now = Date.now();
-    const maxEnd = Math.max(now + 12 * 3600 * 1000, ...timelines.map(tl => tl.finishAt));
-    const span = Math.max(3600 * 1000, maxEnd - now);
-    const tickCount = 5;
-    let ticksHtml = '';
-    for (let i = 0; i <= tickCount; i++) {
-      const pct = (i / tickCount) * 100;
-      const t = now + (span * i) / tickCount;
-      const align = i === tickCount ? 'right:0;left:auto;transform:none;' : `left:${pct.toFixed(1)}%;`;
-      ticksHtml += `<span class="gantt-tick" style="${align}">${i === 0 ? 'Now' : esc(fmtAxisDate(t))}</span>`;
+    const rawScale = state.filters.ganttScale ?? 3;
+    const isFit = rawScale === 'fit';
+    const windowDays = isFit ? 3 : Math.max(0.5, Math.min(30, Number(rawScale) || 3));
+    const windowHours = windowDays * 24;
+
+    const wrapW = (wrapEl && wrapEl.clientWidth > 0)
+      ? wrapEl.clientWidth
+      : Math.min(1232, Math.max(320, window.innerWidth - 32));
+    const labelW = window.innerWidth <= 640 ? 104 : 144;
+    const availW = Math.max(200, wrapW - labelW - 2);
+
+    const lastFinishMs = Math.max(now, ...timelines.map(tl => tl.finishAt));
+    const planSpanHours = Math.max(0, (lastFinishMs - now) / 3600000);
+    // Scrollable until the last planned day (+2h padding), and at least the active window width
+    const minWindowHours = isFit ? Math.max(12, planSpanHours + 2) : windowHours;
+    const totalHours = isFit
+      ? Math.max(12, planSpanHours + 2)
+      : Math.max(minWindowHours, planSpanHours + 2);
+    const maxEnd = now + totalHours * 3600000;
+    const pxPerHour = isFit ? (availW / totalHours) : (availW / windowHours);
+    const canvasW = isFit ? availW : Math.max(availW, Math.round(totalHours * pxPerHour));
+
+    // Pick smallest round tick step so labels never collide
+    const stepChoices = [2, 3, 4, 6, 12, 24, 48, 72, 168];
+    const stepHours = stepChoices.find(h => h * pxPerHour >= 76) || 168;
+
+    let ticksHtml = `<span class="gantt-tick now-tick" style="left:0px;">Now</span>`;
+    let gridHtml = `<div class="gantt-gridline now-line" style="left:0px;"></div>`;
+
+    // Snap ticks cleanly to local clock boundaries
+    const firstTick = new Date(now);
+    firstTick.setMinutes(0, 0, 0);
+    const stepMs = stepHours * 3600000;
+    if (stepHours >= 24) {
+      firstTick.setHours(0, 0, 0, 0);
+      firstTick.setDate(firstTick.getDate() + 1);
+    } else {
+      const nextHr = Math.ceil((firstTick.getHours() + 1) / stepHours) * stepHours;
+      firstTick.setHours(nextHr, 0, 0, 0);
     }
 
-    const rowsHtml = timelines.map(tl => {
-      let bars = '';
-      if (tl.timer) {
-        const end = Math.max(now, tl.timer.endsAt);
-        const w = Math.max(1.2, ((end - now) / span) * 100);
-        const tip = `${tl.timer.name} Lv ${tl.timer.fromLvl}→${tl.timer.toLvl} (Ongoing)\nEnds: ${fmtDateTime(tl.timer.endsAt)}`;
-        bars += `<div class="gantt-bar ongoing" style="left:0%;width:${Math.min(100, w).toFixed(2)}%;" title="${esc(tip)}" data-detail-cat="${esc(tl.timer.cat)}" data-detail-name="${esc(tl.timer.name)}" data-detail-uid="${esc(tl.timer.uid)}">${esc(tl.timer.name)} ${tl.timer.fromLvl}&rarr;${tl.timer.toLvl}</div>`;
+    for (let ts = firstTick.getTime(), guard = 0; ts < maxEnd && guard < 200; ts += stepMs, guard++) {
+      const x = Math.round(((ts - now) / 3600000) * pxPerHour);
+      if (x < 6 || x > canvasW - 8) continue;
+      const d = new Date(ts);
+      const isMidnight = d.getHours() === 0;
+      const isDayLabel = isMidnight || stepHours >= 24;
+      gridHtml += `<div class="gantt-gridline ${isMidnight ? 'day' : ''}" style="left:${x}px;"></div>`;
+      const minLblX = isDayLabel ? 68 : 44;
+      if (x < minLblX || x > canvasW - (isDayLabel ? 36 : 22)) continue;
+      const lbl = isDayLabel
+        ? d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+        : d.toLocaleTimeString('en-US', { hour: 'numeric', hour12: true }).replace(/\bam\b/i, 'AM').replace(/\bpm\b/i, 'PM');
+      ticksHtml += `<span class="gantt-tick ${isMidnight ? 'day-tick' : ''}" style="left:${x}px;">${esc(lbl)}</span>`;
+    }
+
+    // Subtle sleep window shading bands behind bars
+    let sleepBandsHtml = '';
+    const sleepActive = state.settings.sleepEnabled && pxPerHour >= 1.5
+      && parseHHMM(state.settings.sleepStart, 23 * 60) !== parseHHMM(state.settings.sleepEnd, 7 * 60);
+    if (sleepActive) {
+      const sMins = parseHHMM(state.settings.sleepStart, 23 * 60);
+      const eMins = parseHHMM(state.settings.sleepEnd, 7 * 60);
+      const dayCursor = new Date(now);
+      dayCursor.setHours(0, 0, 0, 0);
+      dayCursor.setDate(dayCursor.getDate() - 1);
+      for (let guard = 0; dayCursor.getTime() <= maxEnd + 86400000 && guard < 120; guard++) {
+        const bStart = new Date(dayCursor);
+        bStart.setHours(Math.floor(sMins / 60), sMins % 60, 0, 0);
+        const bEnd = new Date(dayCursor);
+        if (sMins > eMins) bEnd.setDate(bEnd.getDate() + 1);
+        bEnd.setHours(Math.floor(eMins / 60), eMins % 60, 0, 0);
+        const clipStart = Math.max(now, bStart.getTime());
+        const clipEnd = Math.min(maxEnd, bEnd.getTime());
+        if (clipEnd > clipStart) {
+          const lx = Math.round(((clipStart - now) / 3600000) * pxPerHour);
+          const wx = Math.max(1, Math.round(((clipEnd - clipStart) / 3600000) * pxPerHour));
+          sleepBandsHtml += `<div class="gantt-sleep-band" style="left:${lx}px;width:${wx}px;" title="${esc(`Sleep window: ${fmtHHMM12(state.settings.sleepStart)} – ${fmtHHMM12(state.settings.sleepEnd)}`)}"></div>`;
+        }
+        dayCursor.setDate(dayCursor.getDate() + 1);
       }
-      for (const p of tl.items) {
-        const left = Math.max(0, ((p.startAt - now) / span) * 100);
-        const w = Math.max(1.2, ((p.endAt - p.startAt) / span) * 100);
-        const tip = `${p.name} Lv ${p.fromLvl}→${p.toLvl}\nStart: ${fmtDateTime(p.startAt)}\nDone: ${fmtDateTime(p.endAt)}\n${fmtDur(p.dur)} · ${fmtNum(p.effCost)} ${resLabel(p.res)}${p.note ? `\nNote: ${p.note}` : ''}`;
-        bars += `<div class="gantt-bar planned ${esc(tl.lane)}" style="left:${left.toFixed(2)}%;width:${Math.min(100 - left, w).toFixed(2)}%;" title="${esc(tip)}" data-edit-plan="${esc(p.id)}">${esc(p.name)} ${p.fromLvl}&rarr;${p.toLvl}</div>`;
-      }
+    }
+
+    const labelsHtml = timelines.map(tl => {
       const statusTxt = tl.timer ? `Ends ${fmtAxisDate(tl.finishAt)}` : tl.items.length ? `${tl.items.length} queued` : 'Idle';
       return `
-        <div class="gantt-row">
-          <div class="gantt-label">${esc(tl.label)}<small>${esc(statusTxt)}</small></div>
-          <div class="gantt-track">${bars}</div>
+        <div class="gantt-label-cell">
+          <div class="gantt-label" title="${esc(tl.label)}">${esc(tl.label)}</div>
+          <small class="gantt-label-sub" title="${esc(statusTxt)}">${esc(statusTxt)}</small>
         </div>
       `;
     }).join('');
 
+    const tracksHtml = timelines.map(tl => {
+      let bars = '';
+      if (tl.timer) {
+        const end = Math.max(now, tl.timer.endsAt);
+        const wPx = Math.max(10, Math.round(((end - now) / 3600000) * pxPerHour));
+        const tip = `${tl.timer.name} Lv ${tl.timer.fromLvl}→${tl.timer.toLvl} (Ongoing)\nEnds: ${fmtDateTime(tl.timer.endsAt)}`;
+        bars += `<div class="gantt-bar ongoing" style="left:0px;width:${Math.min(canvasW, wPx)}px;" title="${esc(tip)}" data-detail-cat="${esc(tl.timer.cat)}" data-detail-name="${esc(tl.timer.name)}" data-detail-uid="${esc(tl.timer.uid)}">${esc(tl.timer.name)} ${tl.timer.fromLvl}&rarr;${tl.timer.toLvl}</div>`;
+      }
+      for (const p of tl.items) {
+        const leftPx = Math.max(0, Math.round(((p.startAt - now) / 3600000) * pxPerHour));
+        const wPx = Math.max(p.isWall ? 6 : 10, Math.round(((p.endAt - p.startAt) / 3600000) * pxPerHour));
+        const clampedW = Math.max(4, Math.min(canvasW - leftPx, wPx));
+        const tip = `${p.name} Lv ${p.fromLvl}→${p.toLvl}\nStart: ${fmtDateTime(p.startAt)}\nDone: ${fmtDateTime(p.endAt)}\n${fmtDur(p.dur)} · ${fmtNum(p.effCost)} ${resLabel(p.res)}${p.note ? `\nNote: ${p.note}` : ''}`;
+        bars += `<div class="gantt-bar planned ${esc(tl.lane)}" style="left:${leftPx}px;width:${clampedW}px;" title="${esc(tip)}" data-edit-plan="${esc(p.id)}">${esc(p.name)} ${p.fromLvl}&rarr;${p.toLvl}</div>`;
+      }
+      return `<div class="gantt-track">${bars}</div>`;
+    }).join('');
+
+    const presets = [
+      { val: 1, lbl: '1d' },
+      { val: 3, lbl: '3d' },
+      { val: 7, lbl: '7d' },
+      { val: 14, lbl: '14d' },
+      { val: 'fit', lbl: 'Fit' },
+    ];
+    const presetHtml = presets.map(pr => {
+      const active = isFit ? pr.val === 'fit' : Number(rawScale) === pr.val;
+      return `<button type="button" class="${active ? 'active' : ''}" data-gantt-scale="${pr.val}">${pr.lbl}</button>`;
+    }).join('');
+
+    const spanLabel = planSpanHours > 0 ? fmtDur(planSpanHours * 3600) : '0h';
+    const endLabel = planSpanHours > 0 ? fmtDateTime(lastFinishMs) : 'Now';
+
     return `
       <div class="gantt-wrap">
-        <div class="gantt-inner">
-          <div class="gantt-axis">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);">Slot / Timeline</div>
-            <div class="gantt-ticks">${ticksHtml}</div>
+        <div class="gantt-toolbar">
+          <div class="gantt-scale-controls">
+            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);">Scale</span>
+            <div class="gantt-scale-pills" role="group" aria-label="Gantt timeline scale">${presetHtml}</div>
+            <button type="button" class="btn btn-xs gantt-zoom-btn" data-gantt-zoom="in" title="Zoom in (fewer days per screen)" aria-label="Zoom in">+</button>
+            <button type="button" class="btn btn-xs gantt-zoom-btn" data-gantt-zoom="out" title="Zoom out (more days per screen)" aria-label="Zoom out">&minus;</button>
           </div>
-          ${rowsHtml}
-          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text-2);">
-            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#2ec27e;display:inline-block;"></span>Ongoing upgrade</span>
-            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#e8b339;display:inline-block;"></span>Planned builder (click to edit)</span>
-            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#b45df8;display:inline-block;"></span>Planned lab</span>
-            ${state.mode === 'home' ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#252a34;border:1px solid #8e96a4;display:inline-block;"></span>Planned pet</span>` : ''}
+          <div class="gantt-meta">
+            <span><strong>${esc(fmtGanttScaleLabel(rawScale))}</strong></span>
+            <span>&middot;</span>
+            <span>Planned span: <strong>${esc(spanLabel)}</strong> (until ${esc(endLabel)})</span>
           </div>
+        </div>
+        <div class="gantt-body">
+          <div class="gantt-labels-col">
+            <div class="gantt-label-head">Slot</div>
+            ${labelsHtml}
+          </div>
+          <div class="gantt-scroll-area" data-gantt-scroll="1">
+            <div class="gantt-canvas" style="width:${canvasW}px;">
+              <div class="gantt-ticks">${ticksHtml}</div>
+              <div class="gantt-rows-stage">
+                ${sleepBandsHtml}
+                ${gridHtml}
+                ${tracksHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="gantt-legend">
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#2ec27e;display:inline-block;"></span>Ongoing</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#e8b339;display:inline-block;"></span>Planned builder (click to edit)</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#b45df8;display:inline-block;"></span>Planned lab</span>
+          ${state.mode === 'home' ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#252a34;border:1px solid #8e96a4;display:inline-block;"></span>Planned pet</span>` : ''}
+          ${sleepActive ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:rgba(15,23,42,0.7);border:1px dashed rgba(148,163,184,0.45);display:inline-block;"></span>Sleep (${esc(fmtHHMM12(state.settings.sleepStart))}–${esc(fmtHHMM12(state.settings.sleepEnd))})</span>` : ''}
         </div>
       </div>
     `;
@@ -3959,7 +4183,11 @@
     const wrapEl = document.getElementById('plan-timeline-wrap');
 
     if (viewMode === 'gantt') {
-      wrapEl.innerHTML = renderGanttHtml(shownTimelines);
+      const prevGanttScroll = wrapEl.querySelector('[data-gantt-scroll]');
+      const savedLeft = prevGanttScroll ? prevGanttScroll.scrollLeft : 0;
+      wrapEl.innerHTML = renderGanttHtml(shownTimelines, wrapEl);
+      const nextGanttScroll = wrapEl.querySelector('[data-gantt-scroll]');
+      if (nextGanttScroll && savedLeft > 0) nextGanttScroll.scrollLeft = savedLeft;
       return;
     }
 
@@ -4809,6 +5037,29 @@
       return;
     }
 
+    const ganttScaleBtn = e.target.closest('[data-gantt-scale]');
+    if (ganttScaleBtn) {
+      const val = ganttScaleBtn.dataset.ganttScale;
+      state.filters.ganttScale = val === 'fit' ? 'fit' : Number(val);
+      saveState();
+      renderPlannerView();
+      return;
+    }
+
+    const ganttZoomBtn = e.target.closest('[data-gantt-zoom]');
+    if (ganttZoomBtn) {
+      const dir = ganttZoomBtn.dataset.ganttZoom;
+      const cur = state.filters.ganttScale === 'fit' ? 3 : (Number(state.filters.ganttScale) || 3);
+      let idx = GANTT_ZOOM_STEPS.findIndex(v => v >= cur - 0.001);
+      if (idx < 0) idx = GANTT_ZOOM_STEPS.length - 1;
+      if (dir === 'in') idx = Math.max(0, idx - 1);
+      else idx = Math.min(GANTT_ZOOM_STEPS.length - 1, idx + 1);
+      state.filters.ganttScale = GANTT_ZOOM_STEPS[idx];
+      saveState();
+      renderPlannerView();
+      return;
+    }
+
     const clearSlotBtn = e.target.closest('[data-clear-slot]');
     if (clearSlotBtn) { clearSlotQueue(clearSlotBtn.dataset.clearSlot); return; }
 
@@ -5018,6 +5269,14 @@
       renderKPIsAndCounts();
       if (state.lastImportAt) document.getElementById('last-import-label').textContent = fmtRel(state.lastImportAt);
     }
+  });
+
+  // Re-fit Gantt timeline scaling on viewport resize / phone rotation
+  let ganttResizeTimer = null;
+  window.addEventListener('resize', () => {
+    if (state.tab !== 'planner' || state.filters.planView !== 'gantt') return;
+    clearTimeout(ganttResizeTimer);
+    ganttResizeTimer = setTimeout(() => renderPlannerView(), 120);
   });
 
   // Live 1-second timer tick + 60-second relative import label refresh
