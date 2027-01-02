@@ -2941,36 +2941,99 @@
     const active = state.timers.filter(t => t.base === base);
     const basePlan = state.plan.filter(p => p.base === base);
 
-    return slots.map(s => {
+    // Seed slot cursors & per-uid readiness from active timers
+    const slotMap = {};
+    const cursor = {};
+    const slotQueues = {};
+    const headIdx = {};
+    const slotItems = {};
+    const slotQueuedSec = {};
+    const uidReadyAt = {};
+
+    for (const t of active) {
+      const end = Math.max(now, t.endsAt);
+      if (end > (uidReadyAt[t.uid] || 0)) uidReadyAt[t.uid] = end;
+    }
+
+    for (const s of slots) {
       const timersOnSlot = active.filter(t => t.slotKey === s.slotKey).sort((a, b) => a.endsAt - b.endsAt);
       const timer = timersOnSlot[0] || null;
       const timerStartAt = timer ? (timer.startedAt || (timer.endsAt - (timer.durationSec || 0) * 1000)) : null;
       const timerEndAt = timer ? Math.max(now, timer.endsAt) : now;
+      slotMap[s.slotKey] = { ...s, timer, timerStartAt, timerEndAt: timer ? timer.endsAt : null };
+      cursor[s.slotKey] = timerEndAt;
+      slotQueues[s.slotKey] = basePlan.filter(p => p.slotKey === s.slotKey);
+      headIdx[s.slotKey] = 0;
+      slotItems[s.slotKey] = [];
+      slotQueuedSec[s.slotKey] = 0;
+    }
 
-      let cursor = timerEndAt;
-      let queuedSec = 0;
-      const items = [];
-      for (const p of basePlan) {
-        if (p.slotKey !== s.slotKey) continue;
-        const dur = getPlanDurationSec(p);
-        const effCost = getPlanCost(p);
-        const startAt = cursor;
-        const endAt = startAt + dur * 1000;
-        cursor = endAt;
-        queuedSec += dur;
-        items.push({ ...p, dur, effCost, queueLane: s.lane, startAt, endAt });
+    // Track unscheduled plan levels per uid so level L+1 never starts before level L finishes
+    const remainingByUid = new Map();
+    for (const p of basePlan) {
+      if (!slotQueues[p.slotKey]) continue;
+      if (!remainingByUid.has(p.uid)) remainingByUid.set(p.uid, []);
+      remainingByUid.get(p.uid).push(p);
+    }
+
+    const totalPending = slots.reduce((sum, s) => sum + slotQueues[s.slotKey].length, 0);
+    for (let step = 0; step < totalPending; step++) {
+      const heads = [];
+      for (const s of slots) {
+        const q = slotQueues[s.slotKey];
+        const i = headIdx[s.slotKey];
+        if (i < q.length) heads.push({ slotKey: s.slotKey, lane: s.lane, p: q[i] });
       }
-      return {
-        ...s,
-        timer,
-        timerStartAt,
-        timerEndAt: timer ? timer.endsAt : null,
-        items,
-        queuedSec,
-        finishAt: cursor,
-        nextStartAt: cursor,
+      if (!heads.length) break;
+
+      const isBlockedByLowerLvl = p => {
+        const list = remainingByUid.get(p.uid);
+        if (!list) return false;
+        return list.some(other => other.id !== p.id && other.toLvl < p.toLvl);
       };
-    });
+
+      const eligible = heads.filter(h => !isBlockedByLowerLvl(h.p));
+      const pool = eligible.length ? eligible : heads; // safety net prevents deadlock on inverted manual queues
+
+      let best = pool[0];
+      let bestStart = Math.max(cursor[best.slotKey], uidReadyAt[best.p.uid] || 0);
+      for (let i = 1; i < pool.length; i++) {
+        const h = pool[i];
+        const st = Math.max(cursor[h.slotKey], uidReadyAt[h.p.uid] || 0);
+        if (st < bestStart || (st === bestStart && h.p.toLvl < best.p.toLvl)) {
+          best = h;
+          bestStart = st;
+        }
+      }
+
+      const { slotKey, lane, p } = best;
+      const prevCursor = cursor[slotKey];
+      const dur = getPlanDurationSec(p);
+      const effCost = getPlanCost(p);
+      const startAt = bestStart;
+      const endAt = startAt + dur * 1000;
+      const waitedMs = Math.max(0, startAt - prevCursor);
+
+      cursor[slotKey] = endAt;
+      if (endAt > (uidReadyAt[p.uid] || 0)) uidReadyAt[p.uid] = endAt;
+      headIdx[slotKey]++;
+      slotQueuedSec[slotKey] += dur;
+      slotItems[slotKey].push({ ...p, dur, effCost, queueLane: lane, startAt, endAt, waitedMs });
+
+      const list = remainingByUid.get(p.uid);
+      if (list) {
+        const remIdx = list.findIndex(x => x.id === p.id);
+        if (remIdx >= 0) list.splice(remIdx, 1);
+      }
+    }
+
+    return slots.map(s => ({
+      ...slotMap[s.slotKey],
+      items: slotItems[s.slotKey],
+      queuedSec: slotQueuedSec[s.slotKey],
+      finishAt: cursor[s.slotKey],
+      nextStartAt: cursor[s.slotKey],
+    }));
   }
 
   function pickEarliestSlotForLane(lane, base = state.mode) {
@@ -3361,13 +3424,22 @@
       state.timers.filter(t => t.base === base).map(t => `${t.uid}:${t.toLvl}`)
     );
 
-    // Seed simulated finish times per slot from existing timelines
+    // Seed simulated finish times per slot & per-uid readiness from existing timelines and active timers
     const timelines = buildSlotTimelines(base);
     const slotFinish = {};
     const slotKeysByLane = { builder: [], lab: [], pet: [] };
+    const uidReadyAt = {};
+    const now = Date.now();
+    for (const t of state.timers.filter(x => x.base === base)) {
+      const end = Math.max(now, t.endsAt);
+      if (end > (uidReadyAt[t.uid] || 0)) uidReadyAt[t.uid] = end;
+    }
     for (const tl of timelines) {
       slotFinish[tl.slotKey] = tl.finishAt;
       if (slotKeysByLane[tl.lane]) slotKeysByLane[tl.lane].push(tl.slotKey);
+      for (const p of tl.items) {
+        if (p.endAt > (uidReadyAt[p.uid] || 0)) uidReadyAt[p.uid] = p.endAt;
+      }
     }
 
     const bCap = getBuilderCap(base);
@@ -3378,15 +3450,18 @@
           ? Array.from({ length: bCap }, (_, i) => `builder:${i + 1}`)
           : [`${lane}:1`];
         slotKeysByLane[lane] = slots;
-        for (const k of slots) if (slotFinish[k] == null) slotFinish[k] = Date.now();
+        for (const k of slots) if (slotFinish[k] == null) slotFinish[k] = now;
       }
       const normal = lane === 'builder' ? slots.filter(k => Number(k.split(':')[1] || 1) <= bCap) : slots;
       return normal.length ? normal : slots;
     };
 
-    const pickEarliestSlot = (lane, preferCustomOnTie = false) => {
+    const pickEarliestSlot = (lane, preferCustomOnTie = false, minStartMs = 0) => {
       const pool = getNormalPool(lane);
       return pool.reduce((best, k) => {
+        const sb = Math.max(slotFinish[best], minStartMs);
+        const sk = Math.max(slotFinish[k], minStartMs);
+        if (sk !== sb) return sk < sb ? k : best;
         if (slotFinish[k] !== slotFinish[best]) return slotFinish[k] < slotFinish[best] ? k : best;
         if (preferCustomOnTie && lane === 'builder') {
           const cb = isCustomSlotPriority(best, base) ? 0 : 1;
@@ -3399,6 +3474,8 @@
 
     const pushPlanRec = (rec, slotKey) => {
       const dur = rec.isWall ? 0 : Math.max(1, applyPass(rec.baseSec || 0));
+      const startAt = Math.max(slotFinish[slotKey] || now, uidReadyAt[rec.uid] || 0);
+      const endAt = startAt + dur * 1000;
       state.plan.push({
         id: uid(),
         base,
@@ -3418,7 +3495,8 @@
         customCost: null,
         note: '',
       });
-      slotFinish[slotKey] = (slotFinish[slotKey] || Date.now()) + dur * 1000;
+      slotFinish[slotKey] = endAt;
+      if (endAt > (uidReadyAt[rec.uid] || 0)) uidReadyAt[rec.uid] = endAt;
       existingKeys.add(`${rec.uid}:${rec.toLvl}`);
     };
 
@@ -3438,14 +3516,15 @@
       }
       for (const rec of picks) {
         const lane = getLaneForCatBase(rec.cat, base);
-        pushPlanRec(rec, pickEarliestSlot(lane, false));
+        pushPlanRec(rec, pickEarliestSlot(lane, false, uidReadyAt[rec.uid] || 0));
         addedCount++;
       }
     } else {
-      // Event-driven slot-first scheduling:
-      // Whichever builder finishes earliest immediately picks the highest-priority ready upgrade
-      // from its own priority list (and automatically spills into next priorities / other groups
-      // once its top priority is exhausted), keeping ALL builders balanced and minimizing total time.
+      // Event-driven slot-first scheduling with strict non-overlap per uid:
+      // Whichever builder finishes earliest picks the best ready upgrade whose previous level
+      // has ALREADY finished by slotTime (zero overlap & zero wasted idle gap).
+      // Only if every remaining item is blocked by a lower level currently running on another
+      // builder do we wait for the earliest-finishing dependency.
       const isLongest = strategy === 'lpt';
       const durCmp = (a, b) => {
         const da = a.unitSec ?? a.secs ?? 0;
@@ -3480,34 +3559,55 @@
         if (!ready.length) continue;
 
         while (ready.length > 0) {
-          const slotKey = pickEarliestSlot(lane, lane === 'builder');
-          const useCustom = lane === 'builder' && isCustomSlotPriority(slotKey, base);
-          const prioOrder = useCustom ? getSlotPriorityOrder(slotKey, base) : null;
+          let slotKey = pickEarliestSlot(lane, lane === 'builder', 0);
+          const slotTime = slotFinish[slotKey] || now;
 
-          let bestIdx = 0;
-          if (prioOrder) {
-            const rankOf = r => {
-              const i = prioOrder.indexOf(getPriorityGroup(r.cat, r.name));
-              return i >= 0 ? i : prioOrder.length;
-            };
-            let bestRank = rankOf(ready[0]);
-            for (let i = 1; i < ready.length; i++) {
-              const rk = rankOf(ready[i]);
-              if (rk < bestRank || (rk === bestRank && durCmp(ready[i], ready[bestIdx]) < 0)) {
-                bestIdx = i;
-                bestRank = rk;
+          // Only consider upgrades whose previous level finishes at or before slotTime
+          const eligible = ready.filter(r => (uidReadyAt[r.uid] || 0) <= slotTime);
+          let chosenRec;
+
+          if (eligible.length > 0) {
+            const useCustom = lane === 'builder' && isCustomSlotPriority(slotKey, base);
+            const prioOrder = useCustom ? getSlotPriorityOrder(slotKey, base) : null;
+            chosenRec = eligible[0];
+            if (prioOrder) {
+              const rankOf = r => {
+                const i = prioOrder.indexOf(getPriorityGroup(r.cat, r.name));
+                return i >= 0 ? i : prioOrder.length;
+              };
+              let bestRank = rankOf(chosenRec);
+              for (let i = 1; i < eligible.length; i++) {
+                const rk = rankOf(eligible[i]);
+                if (rk < bestRank || (rk === bestRank && durCmp(eligible[i], chosenRec) < 0)) {
+                  chosenRec = eligible[i];
+                  bestRank = rk;
+                }
+              }
+            } else {
+              for (let i = 1; i < eligible.length; i++) {
+                if (durCmp(eligible[i], chosenRec) < 0) chosenRec = eligible[i];
               }
             }
           } else {
+            // Every remaining ready upgrade is waiting on a lower level of the same item.
+            // Pick the one ready earliest and schedule it on the best slot at/after its readyAt.
+            chosenRec = ready[0];
             for (let i = 1; i < ready.length; i++) {
-              if (durCmp(ready[i], ready[bestIdx]) < 0) bestIdx = i;
+              const rA = uidReadyAt[ready[i].uid] || 0;
+              const rB = uidReadyAt[chosenRec.uid] || 0;
+              if (rA < rB || (rA === rB && durCmp(ready[i], chosenRec) < 0)) {
+                chosenRec = ready[i];
+              }
             }
+            slotKey = pickEarliestSlot(lane, lane === 'builder', uidReadyAt[chosenRec.uid] || 0);
           }
 
-          const rec = ready.splice(bestIdx, 1)[0];
-          pushPlanRec(rec, slotKey);
+          const remIdx = ready.indexOf(chosenRec);
+          if (remIdx >= 0) ready.splice(remIdx, 1);
+
+          pushPlanRec(chosenRec, slotKey);
           addedCount++;
-          const rest = map.get(rec.uid);
+          const rest = map.get(chosenRec.uid);
           if (rest && rest.length > 0) ready.push(rest.shift());
         }
       }
@@ -3515,7 +3615,7 @@
       // Always queue Town Hall / Builder Hall strictly last on the earliest-finishing builder
       hallItems.sort((a, b) => a.toLvl - b.toLvl);
       for (const rec of hallItems) {
-        pushPlanRec(rec, pickEarliestSlot('builder', false));
+        pushPlanRec(rec, pickEarliestSlot('builder', false, uidReadyAt[rec.uid] || 0));
         addedCount++;
         hallQueued = true;
       }
@@ -3636,10 +3736,15 @@
     const sort = document.getElementById('slot-add-sort').value;
 
     const upg = computeUpgradeData();
-    // Build multi-level aware next available step per entry (accounts for already planned levels of the same entry!)
+    // Build multi-level aware next available step & earliest finish per entry across ALL slots
     const plannedMaxByUid = {};
-    for (const p of state.plan.filter(x => x.base === state.mode)) {
-      plannedMaxByUid[p.uid] = Math.max(plannedMaxByUid[p.uid] || 0, p.toLvl);
+    const uidEndByUid = {};
+    for (const s of buildSlotTimelines(state.mode)) {
+      if (s.timer && s.timer.endsAt > (uidEndByUid[s.timer.uid] || 0)) uidEndByUid[s.timer.uid] = s.timer.endsAt;
+      for (const p of s.items) {
+        plannedMaxByUid[p.uid] = Math.max(plannedMaxByUid[p.uid] || 0, p.toLvl);
+        if (p.endAt > (uidEndByUid[p.uid] || 0)) uidEndByUid[p.uid] = p.endAt;
+      }
     }
 
     const candidateMap = new Map();
@@ -3674,8 +3779,9 @@
     };
 
     let rows = [...candidateMap.values()].map(r => {
-      const estEnd = tl.nextStartAt + applyPass(r.baseSec || 0) * 1000;
-      const sleepInfo = getSleepFinishInfo(estEnd, tl.nextStartAt);
+      const estStart = Math.max(tl.nextStartAt, uidEndByUid[r.uid] || 0);
+      const estEnd = estStart + applyPass(r.baseSec || 0) * 1000;
+      const sleepInfo = getSleepFinishInfo(estEnd, estStart);
       const grp = tl.lane === 'builder' ? getPriorityGroup(r.cat, r.name) : null;
       return { r, estEnd, sleepInfo, grp };
     });
@@ -4445,7 +4551,8 @@
         const leftPx = Math.max(0, Math.round(((p.startAt - now) / 3600000) * pxPerHour));
         const wPx = Math.max(p.isWall ? 2 : minBarPx, Math.round(((p.endAt - p.startAt) / 3600000) * pxPerHour));
         const clampedW = Math.max(2, Math.min(canvasW - leftPx, wPx));
-        const tip = `${p.name} Lv ${p.fromLvl}→${p.toLvl}\nStart: ${fmtDateTime(p.startAt)}\nDone: ${fmtDateTime(p.endAt)}\n${fmtDur(p.dur)} · ${fmtNum(p.effCost)} ${resLabel(p.res)}${p.note ? `\nNote: ${p.note}` : ''}`;
+        const waitNote = p.waitedMs >= 60000 ? `\nWaits ${fmtDur(p.waitedMs / 1000)} for previous level` : '';
+        const tip = `${p.name} Lv ${p.fromLvl}→${p.toLvl}\nStart: ${fmtDateTime(p.startAt)}\nDone: ${fmtDateTime(p.endAt)}\n${fmtDur(p.dur)} · ${fmtNum(p.effCost)} ${resLabel(p.res)}${waitNote}${p.note ? `\nNote: ${p.note}` : ''}`;
         bars += `<div class="gantt-bar planned ${esc(tl.lane)}" style="left:${leftPx}px;width:${clampedW}px;" title="${esc(tip)}" data-edit-plan="${esc(p.id)}">${esc(p.name)} ${p.fromLvl}&rarr;${p.toLvl}</div>`;
         maxRightPx = Math.max(maxRightPx, leftPx + clampedW);
       }
