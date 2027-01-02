@@ -3371,32 +3371,29 @@
     }
 
     const bCap = getBuilderCap(base);
-    const ensureLaneSlots = lane => {
-      if (!slotKeysByLane[lane] || !slotKeysByLane[lane].length) {
-        const fallback = lane === 'builder'
+    const getNormalPool = lane => {
+      let slots = slotKeysByLane[lane] || [];
+      if (!slots.length) {
+        slots = lane === 'builder'
           ? Array.from({ length: bCap }, (_, i) => `builder:${i + 1}`)
           : [`${lane}:1`];
-        slotKeysByLane[lane] = fallback;
-        for (const k of fallback) if (slotFinish[k] == null) slotFinish[k] = Date.now();
+        slotKeysByLane[lane] = slots;
+        for (const k of slots) if (slotFinish[k] == null) slotFinish[k] = Date.now();
       }
-      return slotKeysByLane[lane];
+      const normal = lane === 'builder' ? slots.filter(k => Number(k.split(':')[1] || 1) <= bCap) : slots;
+      return normal.length ? normal : slots;
     };
 
-    const pickSlotForRec = rec => {
-      const lane = getLaneForCatBase(rec.cat, base);
-      const slots = ensureLaneSlots(lane);
-      // Prefer normal (non-extra) slots unless all slots in the lane are extra
-      const normalSlots = lane === 'builder' ? slots.filter(k => Number(k.split(':')[1] || 1) <= bCap) : slots;
-      const pool = normalSlots.length ? normalSlots : slots;
-      if (lane !== 'builder' || isHallItem(rec)) {
-        return pool.reduce((best, k) => (slotFinish[k] < slotFinish[best] ? k : best), pool[0]);
-      }
-      const grp = getPriorityGroup(rec.cat, rec.name);
+    const pickEarliestSlot = (lane, preferCustomOnTie = false) => {
+      const pool = getNormalPool(lane);
       return pool.reduce((best, k) => {
-        const rBest = getSlotPriorityRank(best, grp, base);
-        const rCur = getSlotPriorityRank(k, grp, base);
-        if (rCur !== rBest) return rCur < rBest ? k : best;
-        return slotFinish[k] < slotFinish[best] ? k : best;
+        if (slotFinish[k] !== slotFinish[best]) return slotFinish[k] < slotFinish[best] ? k : best;
+        if (preferCustomOnTie && lane === 'builder') {
+          const cb = isCustomSlotPriority(best, base) ? 0 : 1;
+          const ck = isCustomSlotPriority(k, base) ? 0 : 1;
+          if (ck !== cb) return ck < cb ? k : best;
+        }
+        return best;
       }, pool[0]);
     };
 
@@ -3440,12 +3437,24 @@
         return;
       }
       for (const rec of picks) {
-        pushPlanRec(rec, pickSlotForRec(rec));
+        const lane = getLaneForCatBase(rec.cat, base);
+        pushPlanRec(rec, pickEarliestSlot(lane, false));
         addedCount++;
       }
     } else {
-      // Full TH/BH auto-plan (spt = shortest first, lpt = longest first)
-      const pendingByUid = new Map();
+      // Event-driven slot-first scheduling:
+      // Whichever builder finishes earliest immediately picks the highest-priority ready upgrade
+      // from its own priority list (and automatically spills into next priorities / other groups
+      // once its top priority is exhausted), keeping ALL builders balanced and minimizing total time.
+      const isLongest = strategy === 'lpt';
+      const durCmp = (a, b) => {
+        const da = a.unitSec ?? a.secs ?? 0;
+        const db = b.unitSec ?? b.secs ?? 0;
+        if (da !== db) return isLongest ? db - da : da - db;
+        return a.name.localeCompare(b.name) || a.toLvl - b.toLvl;
+      };
+
+      const pendingByLane = { builder: new Map(), lab: new Map(), pet: new Map() };
       const hallItems = [];
       for (const r of upg.allList) {
         if (r.isWall) continue;
@@ -3455,40 +3464,58 @@
           hallItems.push(r);
           continue;
         }
-        if (!pendingByUid.has(r.uid)) pendingByUid.set(r.uid, []);
-        pendingByUid.get(r.uid).push(r);
+        const lane = getLaneForCatBase(r.cat, base);
+        const map = pendingByLane[lane] || pendingByLane.builder;
+        if (!map.has(r.uid)) map.set(r.uid, []);
+        map.get(r.uid).push(r);
       }
 
-      const ready = [];
-      for (const list of pendingByUid.values()) {
-        list.sort((a, b) => a.toLvl - b.toLvl);
-        ready.push(list.shift());
-      }
+      for (const lane of ['builder', 'lab', 'pet']) {
+        const map = pendingByLane[lane];
+        const ready = [];
+        for (const list of map.values()) {
+          list.sort((a, b) => a.toLvl - b.toLvl);
+          ready.push(list.shift());
+        }
+        if (!ready.length) continue;
 
-      const isLongest = strategy === 'lpt';
-      const cmp = (a, b) => {
-        const da = a.unitSec ?? a.secs ?? 0;
-        const db = b.unitSec ?? b.secs ?? 0;
-        if (da !== db) return isLongest ? db - da : da - db;
-        return a.name.localeCompare(b.name) || a.toLvl - b.toLvl;
-      };
+        while (ready.length > 0) {
+          const slotKey = pickEarliestSlot(lane, lane === 'builder');
+          const useCustom = lane === 'builder' && isCustomSlotPriority(slotKey, base);
+          const prioOrder = useCustom ? getSlotPriorityOrder(slotKey, base) : null;
 
-      while (ready.length > 0) {
-        ready.sort(cmp);
-        const rec = ready.shift();
-        const slotKey = pickSlotForRec(rec);
-        pushPlanRec(rec, slotKey);
-        addedCount++;
-        const rest = pendingByUid.get(rec.uid);
-        if (rest && rest.length > 0) {
-          ready.push(rest.shift());
+          let bestIdx = 0;
+          if (prioOrder) {
+            const rankOf = r => {
+              const i = prioOrder.indexOf(getPriorityGroup(r.cat, r.name));
+              return i >= 0 ? i : prioOrder.length;
+            };
+            let bestRank = rankOf(ready[0]);
+            for (let i = 1; i < ready.length; i++) {
+              const rk = rankOf(ready[i]);
+              if (rk < bestRank || (rk === bestRank && durCmp(ready[i], ready[bestIdx]) < 0)) {
+                bestIdx = i;
+                bestRank = rk;
+              }
+            }
+          } else {
+            for (let i = 1; i < ready.length; i++) {
+              if (durCmp(ready[i], ready[bestIdx]) < 0) bestIdx = i;
+            }
+          }
+
+          const rec = ready.splice(bestIdx, 1)[0];
+          pushPlanRec(rec, slotKey);
+          addedCount++;
+          const rest = map.get(rec.uid);
+          if (rest && rest.length > 0) ready.push(rest.shift());
         }
       }
 
-      // Always queue Town Hall / Builder Hall strictly last
+      // Always queue Town Hall / Builder Hall strictly last on the earliest-finishing builder
       hallItems.sort((a, b) => a.toLvl - b.toLvl);
       for (const rec of hallItems) {
-        pushPlanRec(rec, pickSlotForRec(rec));
+        pushPlanRec(rec, pickEarliestSlot('builder', false));
         addedCount++;
         hallQueued = true;
       }
@@ -3503,7 +3530,7 @@
     const hallTag = base === 'bb' ? 'BH' : 'TH';
     const note = strategy === 'offense'
       ? `Auto-scheduled ${addedCount} offense upgrade${addedCount === 1 ? '' : 's'}`
-      : `Planned all ${addedCount} upgrade${addedCount === 1 ? '' : 's'} (walls skipped${hallQueued ? `, ${hallTag} upgrade last` : ''})`;
+      : `Planned all ${addedCount} upgrade${addedCount === 1 ? '' : 's'} balanced across builders (walls skipped${hallQueued ? `, ${hallTag} last` : ''})`;
     toast(note, 'ok');
   }
 
